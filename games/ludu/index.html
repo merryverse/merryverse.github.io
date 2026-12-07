@@ -570,7 +570,7 @@ addEventListener("popstate", () => {
   else show("scMenu");
 });
 setTimeout(() => { if (!auth.currentUser && !document.querySelector("#lg .scr.on") && !$("game").classList.contains("on")) showLoginButton(); }, 8000);
-addEventListener("error", e => toast("Error: " + (e.message || "unknown")));
+addEventListener("error", e => { console.warn("Page error:", e.message); }); // cross-origin "Script error." carries no details, so it is only logged
 face(1);
 </script>
 </body>
