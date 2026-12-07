@@ -120,12 +120,18 @@ function snd(f, d = .1, type = "sine", v = .15, to = 0, delay = 0) {
 }
 const sfx = {
   click: () => snd(700, .05, "square", .04),
-  pop: () => snd(500 + Math.random() * 300, .12, "triangle", .2, 120),
+  pop: () => play("burst", () => snd(500 + Math.random() * 300, .12, "triangle", .2, 120)),
   gold: () => [880, 1100, 1320].forEach((f, i) => snd(f, .15, "triangle", .14, 0, i * .07)),
   bomb: () => snd(220, .4, "sawtooth", .2, 40),
   miss: () => snd(300, .25, "square", .08, 120),
-  over: () => [523, 440, 349, 262].forEach((f, i) => snd(f, .25, "triangle", .14, 0, i * .16))
+  over: () => play("over", () => [523, 440, 349, 262].forEach((f, i) => snd(f, .25, "triangle", .14, 0, i * .16)))
 };
+const FILES = { burst: "/games/balloon/balloonburst.mp3", over: "/games/balloon/gameover.mp3" }, pre = {};
+Object.keys(FILES).forEach(k => { try { pre[k] = new Audio(FILES[k]); pre[k].preload = "auto"; } catch (e) {} });
+function play(k, fb) {
+  if (mute) return;
+  try { const a = pre[k].cloneNode(); a.volume = 1; a.onerror = () => fb && fb(); const p = a.play(); if (p && p.catch) p.catch(() => fb && fb()); } catch (e) { fb && fb(); }
+}
 addEventListener("pointerdown", au);
 $("lg").addEventListener("click", e => { if (e.target.closest("button")) sfx.click(); });
 const showMute = () => $("bSnd").textContent = mute ? "🔇" : "🔊"; showMute();
@@ -209,19 +215,22 @@ const cv = $("cv"), ctx = cv.getContext("2d"); let W = 300, H = 500, dpr = 1;
 function resize() { W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.style.width = W + "px"; cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
 addEventListener("resize", resize); resize();
 const COLS = [["#ff8a80", "#e53935"], ["#a5d6a7", "#43a047"], ["#fff59d", "#f9b800"], ["#90caf9", "#1e88e5"], ["#ce93d8", "#8e24aa"], ["#ffab91", "#f4511e"]];
-let G = { run: false, score: 0, lives: 3, time: 0, spawn: 0, balls: [], parts: [], shake: 0, over: false };
+let G = { run: false, score: 0, lives: 3, time: 0, spawn: 0, balls: [], parts: [], fl: [], shake: 0, over: false };
 const hearts = () => $("lv").textContent = "❤️".repeat(Math.max(0, G.lives)) + "🖤".repeat(Math.max(0, 3 - G.lives));
 function start() {
-  G = { run: true, score: 0, lives: 3, time: 0, spawn: .3, balls: [], parts: [], shake: 0, over: false };
+  G = { run: true, score: 0, lives: 3, time: 0, spawn: .3, balls: [], parts: [], fl: [], shake: 0, over: false };
   $("sc").textContent = 0; hearts(); showStat(); show(null); $("game").classList.add("on"); resize();
 }
+// difficulty grows with both score and play time (speed, spawn rate, bombs, smaller balloons)
+const lvl = () => G.score * .006 + G.time * .004;
 function spawn() {
-  const r = Math.max(26, Math.min(W * .095, 50)) * (.85 + Math.random() * .3), roll = Math.random(), s = G.score;
-  const type = roll < .07 ? "gold" : (roll < .2 && s >= 5) ? "bomb" : "normal";
-  const sp = Math.min(.62, .2 + s * .0035 + Math.random() * .08) * H * (type === "gold" ? 1.35 : 1);
+  const shrink = Math.max(.7, 1 - G.time * .002), r = Math.max(24, Math.min(W * .095, 50)) * shrink * (.85 + Math.random() * .3), roll = Math.random(), s = G.score;
+  const bombP = Math.min(.32, .12 + s * .002), type = roll < .07 ? "gold" : (roll < .07 + bombP && s >= 5) ? "bomb" : "normal";
+  const sp = Math.min(1.25, .34 + lvl() + Math.random() * .1) * H * (type === "gold" ? 1.3 : 1);
   const x = r + Math.random() * (W - r * 2);
   G.balls.push({ x, bx: x, y: H + r * 1.6, r: type === "gold" ? r * .8 : r, vy: sp, type, col: COLS[Math.floor(Math.random() * COLS.length)], ph: Math.random() * 6.28, wob: 6 + Math.random() * 14 });
 }
+function floater(x, y, txt, c) { G.fl.push({ x, y, txt, c, life: .9 }); }
 function burst(x, y, c, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, v = 80 + Math.random() * 260; G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, c, life: .5 + Math.random() * .4, s: 3 + Math.random() * 4 }); } }
 function lose(n) { G.lives -= n; hearts(); if (G.lives <= 0 && !G.over) endGame(); }
 function endGame() {
@@ -234,12 +243,13 @@ function endGame() {
   }, 600);
 }
 function update(dt) {
-  G.time += dt; G.spawn -= dt; if (G.spawn <= 0) { spawn(); G.spawn = Math.max(.3, 1 - G.score * .012) * (.7 + Math.random() * .6); }
+  G.time += dt; G.spawn -= dt; if (G.spawn <= 0) { spawn(); G.spawn = Math.max(.2, .85 - G.score * .01 - G.time * .004) * (.7 + Math.random() * .6); }
   for (let i = G.balls.length - 1; i >= 0; i--) {
     const b = G.balls[i]; b.y -= b.vy * dt; b.x = b.bx + Math.sin(b.ph + G.time * 1.6) * b.wob;
     if (b.y < -b.r * 2.4) { G.balls.splice(i, 1); if (b.type === "normal") { sfx.miss(); G.shake = .2; lose(1); } }
   }
   for (let i = G.parts.length - 1; i >= 0; i--) { const q = G.parts[i]; q.life -= dt; q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.life <= 0) G.parts.splice(i, 1); }
+  for (let i = G.fl.length - 1; i >= 0; i--) { const f = G.fl[i]; f.life -= dt; f.y -= 70 * dt; if (f.life <= 0) G.fl.splice(i, 1); }
   if (G.shake > 0) G.shake -= dt;
 }
 function drawBalloon(b) {
@@ -257,6 +267,8 @@ function draw() {
   if (G.shake > 0) ctx.translate((Math.random() - .5) * 10, (Math.random() - .5) * 10);
   G.balls.forEach(drawBalloon);
   G.parts.forEach(q => { ctx.globalAlpha = Math.max(0, Math.min(1, q.life * 2)); ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.s, q.s); }); ctx.globalAlpha = 1;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "700 30px Fredoka, sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.55)";
+  G.fl.forEach(f => { ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 2)); ctx.strokeText(f.txt, f.x, f.y); ctx.fillStyle = f.c; ctx.fillText(f.txt, f.x, f.y); }); ctx.globalAlpha = 1;
 }
 let lt = performance.now();
 function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.05, (t - lt) / 1000); lt = t; if (!$("game").classList.contains("on")) return; if (G.run) update(dt); draw(); }
@@ -267,8 +279,9 @@ cv.addEventListener("pointerdown", e => {
     const b = G.balls[i], dx = (x - b.x) / (b.r * 1.25), dy = (y - b.y) / (b.r * 1.45);
     if (dx * dx + dy * dy <= 1) {
       G.balls.splice(i, 1); burst(b.x, b.y, (b.type === "gold" ? ["#fff59d", "#f9a800"] : b.type === "bomb" ? ["#666", "#111"] : b.col)[1], 16);
-      if (b.type === "bomb") { sfx.bomb(); G.shake = .35; lose(1); }
-      else { G.score += b.type === "gold" ? 5 : 1; $("sc").textContent = G.score; b.type === "gold" ? sfx.gold() : sfx.pop(); }
+      sfx.pop();
+      if (b.type === "bomb") { const d = Math.min(5, G.score); G.score -= d; $("sc").textContent = G.score; floater(b.x, b.y, "-5", "#ff5252"); sfx.bomb(); G.shake = .35; lose(1); }
+      else { const pts = b.type === "gold" ? 5 : 1; G.score += pts; $("sc").textContent = G.score; floater(b.x, b.y, "+" + pts, b.type === "gold" ? "#ffd740" : "#69f0ae"); if (b.type === "gold") sfx.gold(); }
       return;
     }
   }
