@@ -1,1 +1,293 @@
-h
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Balloon Pop 🎈</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#10162f}
+#lg{position:fixed;inset:0;font-family:'Fredoka',system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% 0,#2b3a8f,#10162f 70%);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#lg *{box-sizing:border-box;margin:0;padding:0}
+#lg button{font-family:inherit;cursor:pointer}
+#lg .scr{position:absolute;inset:0;display:none;padding:12px;overflow:auto;z-index:5;background:rgba(8,12,30,.78)}
+#lg .scr.on{display:flex}
+#lg #load{background:#10162f;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;z-index:50;text-align:center}
+#lg .card{width:min(420px,100%);margin:auto;background:#141b3a;border:2px solid #ffb300;border-radius:22px;padding:18px;text-align:center;box-shadow:0 0 40px rgba(255,179,0,.22)}
+#lg h1{font-size:2.2rem;color:#ffb300;letter-spacing:2px}
+#lg .btn{display:block;width:100%;font-size:1.2rem;font-weight:700;color:#1b1200;background:#ffb300;border:0;border-radius:16px;padding:10px 20px;margin-top:10px;box-shadow:0 5px 0 #b37d00}
+#lg .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b37d00}
+#lg .btn.b2{background:#2a3566;color:#fff;box-shadow:0 5px 0 #151c3d}
+#lg .av{width:38px;height:38px;border-radius:50%;background:#3a4890 center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+#lg ul{list-style:none;text-align:left;min-height:205px}
+#lg li{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:5px;min-height:40px}
+#lg li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lg li .s{font-weight:700;color:#ffb300}
+#lg li .av{width:28px;height:28px;font-size:.8rem}
+#lg li.sk{background:rgba(255,255,255,.04)}
+#lg .small{font-size:.85rem;opacity:.75;margin-top:6px}
+#lg #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#b71c1c;padding:8px 16px;border-radius:12px;font-weight:700;display:none;max-width:90%;text-align:center}
+/* home */
+#lg #scMenu{align-items:center;justify-content:center}
+#lg .hw{width:min(290px,100%);margin:auto;text-align:center;padding:8px}
+#lg .hw h1{font-size:2.6rem;letter-spacing:5px;margin-right:-5px;line-height:1.05;color:#ffb300;text-shadow:0 0 24px rgba(255,179,0,.35)}
+#lg .tag{color:#a9b8e8;margin:8px 0 12px;font-size:.95rem}
+#lg .pilot{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;text-align:left;color:#dfe5ff;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 12px}
+#lg .pilot small{display:block;opacity:.7;font-size:.8rem}
+#lg .hb{display:block;width:100%;font-size:.95rem;font-weight:700;letter-spacing:1.5px;color:#fff;background:#2a3566;border:0;border-radius:14px;padding:10px 12px;margin-top:9px;box-shadow:0 4px 0 #151c3d}
+#lg .hb.f{color:#1b1200;background:#ffb300;box-shadow:0 4px 0 #b37d00}
+#lg .hb:active{transform:translateY(3px);box-shadow:0 1px 0 #151c3d}
+#lg .gb{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0;box-shadow:0 3px 0 #b9bfcc;z-index:6}
+#lg .gb svg{width:20px;height:20px}
+#lg .gb:active{transform:translateY(2px);box-shadow:0 1px 0 #b9bfcc}
+/* game */
+#lg #game{position:absolute;inset:0;display:none}
+#lg #game.on{display:block}
+#lg canvas{position:absolute;inset:0;touch-action:none}
+#lg #hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
+#lg .ib{pointer-events:auto;width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(8,12,30,.7);color:#fff;font-size:1.1rem}
+#lg #mid{text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#lg #sc{font-size:2.2rem;font-weight:700;line-height:1}
+#lg #lv{font-size:1.2rem;letter-spacing:3px;margin-top:2px}
+#lg #bs{font-size:.8rem;opacity:.8}
+</style>
+</head>
+<body>
+<div id="lg">
+<div id="load" class="scr on">Loading... 🎈</div>
+<div id="toast"></div>
+
+<div id="game">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <button class="ib" id="bExit">🚪</button>
+    <div id="mid"><div id="sc">0</div><div id="lv">❤️❤️❤️</div><div id="bs">Best 0</div></div>
+    <button class="ib" id="bSnd">🔊</button>
+  </div>
+</div>
+
+<div id="scMenu" class="scr"><div class="hw">
+  <h1>BALLOON<br>POP</h1>
+  <p class="tag">Pop them all. Don't miss!</p>
+  <div class="pilot"><div class="av" id="mav"></div><div>Player: <b id="pname">Player</b><small id="pstat">Best 0 · Played 0</small></div></div>
+  <button class="hb f" id="bPlay">PLAY</button>
+  <button class="hb" id="bLb">LEADERBOARD</button>
+</div>
+<button class="gb" id="bSwitch" title="Switch Google account" aria-label="Switch Google account"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></button>
+</div>
+
+<div id="scLb" class="scr"><div class="card">
+  <h1>Leaderboard</h1><ul id="lbList"></ul>
+  <button class="btn b2" data-go="scMenu">⬅ Back</button>
+</div></div>
+
+<div id="scRes" class="scr"><div class="card">
+  <h1 id="rtitle">Game Over</h1><p class="small" id="rsub"></p>
+  <button class="btn" id="bRe">🔄 Play Again</button>
+  <button class="btn b2" id="bMenu">🏠 Back to Menu</button>
+</div></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, onAuthStateChanged, signInWithRedirect, signInWithPopup, getRedirectResult } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, setDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+/* ===== FIREBASE (same project as Ludo, so the Google login is shared) ===== */
+const AUTH_DOMAIN = "";
+const firebaseConfig = {
+  apiKey: "AIzaSyDuXxHJ0vnBiAn4SOvsCN-vRaOvB5DCWso",
+  authDomain: AUTH_DOMAIN || "merryverse-official.firebaseapp.com",
+  projectId: "merryverse-official",
+  storageBucket: "merryverse-official.firebasestorage.app",
+  messagingSenderId: "583720884212",
+  appId: "1:583720884212:web:7d944f26b621d24c0d4ba1"
+};
+const app = initializeApp(firebaseConfig), auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], popupRedirectResolver: browserPopupRedirectResolver }), db = getFirestore(app), provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+const $ = id => document.getElementById(id), LS = k => localStorage.getItem(k);
+const show = id => document.querySelectorAll("#lg .scr").forEach(e => e.classList.toggle("on", e.id === id));
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 4000); }
+function setAv(el, photo, name) { el.style.backgroundImage = photo ? `url("${photo}")` : "none"; el.textContent = photo ? "" : (name || "?")[0].toUpperCase(); }
+
+/* ===== AUDIO ===== */
+let ac, mute = LS("bl_mute") === "1";
+const au = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === "suspended") ac.resume(); };
+function snd(f, d = .1, type = "sine", v = .15, to = 0, delay = 0) {
+  if (mute || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  click: () => snd(700, .05, "square", .04),
+  pop: () => snd(500 + Math.random() * 300, .12, "triangle", .2, 120),
+  gold: () => [880, 1100, 1320].forEach((f, i) => snd(f, .15, "triangle", .14, 0, i * .07)),
+  bomb: () => snd(220, .4, "sawtooth", .2, 40),
+  miss: () => snd(300, .25, "square", .08, 120),
+  over: () => [523, 440, 349, 262].forEach((f, i) => snd(f, .25, "triangle", .14, 0, i * .16))
+};
+addEventListener("pointerdown", au);
+$("lg").addEventListener("click", e => { if (e.target.closest("button")) sfx.click(); });
+const showMute = () => $("bSnd").textContent = mute ? "🔇" : "🔊"; showMute();
+$("bSnd").onclick = () => { mute = !mute; localStorage.setItem("bl_mute", mute ? "1" : "0"); showMute(); };
+
+/* ===== LEADERBOARD (best score, Firestore: balloon_scores) ===== */
+function drawLB(rows) {
+  const ul = $("lbList"); ul.textContent = "";
+  rows.forEach((v, i) => {
+    const li = document.createElement("li"), r = document.createElement("span"), a = document.createElement("div"), n = document.createElement("span"), s = document.createElement("span");
+    r.textContent = (i + 1) + "."; a.className = "av"; setAv(a, v.photoURL, v.name); n.className = "n"; n.textContent = v.name || "Unknown"; s.className = "s"; s.textContent = v.best;
+    li.append(r, a, n, s); ul.append(li);
+  });
+}
+function skeletonLB() { const ul = $("lbList"); ul.textContent = ""; for (let i = 0; i < 5; i++) { const li = document.createElement("li"); li.className = "sk"; ul.append(li); } }
+try { const c = JSON.parse(LS("bl_lb") || "null"); if (c && c.length) drawLB(c); else skeletonLB(); } catch (e) { skeletonLB(); }
+onSnapshot(query(collection(db, "balloon_scores"), orderBy("best", "desc"), limit(5)), snap => {
+  const rows = []; snap.forEach(d => { const v = d.data(); rows.push({ name: v.name, photoURL: v.photoURL, best: v.best }); });
+  try { localStorage.setItem("bl_lb", JSON.stringify(rows)); } catch (e) {} drawLB(rows);
+}, e => console.error(e));
+
+/* ===== PLAYER / LOGIN (popup in browsers, redirect in webviews, same as Ludo) ===== */
+let me = null, myStat = { best: 0, played: 0 }, booted = false;
+const myName = () => ((me && me.displayName) || "Player").split(" ")[0].slice(0, 12);
+const showStat = () => { $("pstat").textContent = `Best ${myStat.best} · Played ${myStat.played}`; $("bs").textContent = "Best " + myStat.best; };
+const UA = navigator.userAgent;
+const IN_WEBVIEW = /; wv\)|\bwv\b|FBAN|FBAV|Instagram|Line\//i.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari/.test(UA));
+let signing = false;
+async function signIn() {
+  if (signing) return false; signing = true;
+  try {
+    if (IN_WEBVIEW) { await signInWithRedirect(auth, provider); return false; }
+    try { await signInWithPopup(auth, provider); return true; }
+    catch (e) {
+      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) { await signInWithRedirect(auth, provider); return false; }
+      if (e.code !== "auth/popup-closed-by-user") { console.error(e); toast("Login failed: " + (e.code || e.message)); }
+      return false;
+    }
+  } catch (e) { console.error(e); toast("Login failed: " + (e.code || e.message)); return false; }
+  finally { signing = false; }
+}
+function showLoginButton() {
+  const l = $("load"); l.classList.add("on"); l.textContent = "";
+  const c = document.createElement("div"); c.className = "card"; c.innerHTML = "<h1>BALLOON POP</h1><p class='small'>Sign in with the Google account you want to play with</p>";
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = "Sign in with Google";
+  b.onclick = signIn; c.append(b); l.append(c);
+}
+async function loadStat(uid) {
+  try { const d = await getDoc(doc(db, "balloon_scores", uid)); myStat = d.exists() ? { best: d.data().best || 0, played: d.data().played || 0 } : { best: 0, played: 0 }; localStorage.setItem("bl_stat", JSON.stringify(myStat)); } catch (e) {}
+  showStat();
+}
+try { const u = JSON.parse(LS("bl_user") || "null"), st = JSON.parse(LS("bl_stat") || "null"); if (u && u.uid) { me = u; if (st) myStat = st; $("pname").textContent = myName(); setAv($("mav"), u.photoURL, myName()); showStat(); $("load").classList.remove("on"); show("scMenu"); } } catch (e) {}
+getRedirectResult(auth).catch(e => { console.error(e); toast("Login failed: " + (e.code || e.message)); });
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    const changed = !me || me.uid !== user.uid;
+    me = user; localStorage.setItem("bl_user", JSON.stringify({ uid: user.uid, displayName: user.displayName || "Player", photoURL: user.photoURL || "" }));
+    $("pname").textContent = myName(); setAv($("mav"), user.photoURL, myName());
+    if ($("load").classList.contains("on")) { $("load").classList.remove("on"); show("scMenu"); }
+    if (changed || !booted) await loadStat(user.uid);
+    booted = true;
+  } else {
+    await new Promise(r => setTimeout(r, 400));
+    if (auth.currentUser) return;
+    localStorage.removeItem("bl_user"); me = null; showLoginButton();
+  }
+});
+$("bSwitch").onclick = async () => {
+  const old = me && me.uid;
+  if (!(await signIn())) return;
+  if (auth.currentUser && auth.currentUser.uid !== old) { myStat = { best: 0, played: 0 }; showStat(); await loadStat(auth.currentUser.uid); }
+};
+async function saveResult(score) {
+  if (!me || !me.uid) return;
+  myStat.played++; if (score > myStat.best) myStat.best = score; showStat(); try { localStorage.setItem("bl_stat", JSON.stringify(myStat)); } catch (e) {}
+  try { await setDoc(doc(db, "balloon_scores", me.uid), { uid: me.uid, name: me.displayName || "Player", photoURL: me.photoURL || "", best: myStat.best, played: increment(1), updatedAt: Date.now() }, { merge: true }); } catch (e) { console.error(e); }
+}
+
+/* ===== GAME ===== */
+const cv = $("cv"), ctx = cv.getContext("2d"); let W = 300, H = 500, dpr = 1;
+function resize() { W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.style.width = W + "px"; cv.style.height = H + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+addEventListener("resize", resize); resize();
+const COLS = [["#ff8a80", "#e53935"], ["#a5d6a7", "#43a047"], ["#fff59d", "#f9b800"], ["#90caf9", "#1e88e5"], ["#ce93d8", "#8e24aa"], ["#ffab91", "#f4511e"]];
+let G = { run: false, score: 0, lives: 3, time: 0, spawn: 0, balls: [], parts: [], shake: 0, over: false };
+const hearts = () => $("lv").textContent = "❤️".repeat(Math.max(0, G.lives)) + "🖤".repeat(Math.max(0, 3 - G.lives));
+function start() {
+  G = { run: true, score: 0, lives: 3, time: 0, spawn: .3, balls: [], parts: [], shake: 0, over: false };
+  $("sc").textContent = 0; hearts(); showStat(); show(null); $("game").classList.add("on"); resize();
+}
+function spawn() {
+  const r = Math.max(26, Math.min(W * .095, 50)) * (.85 + Math.random() * .3), roll = Math.random(), s = G.score;
+  const type = roll < .07 ? "gold" : (roll < .2 && s >= 5) ? "bomb" : "normal";
+  const sp = Math.min(.62, .2 + s * .0035 + Math.random() * .08) * H * (type === "gold" ? 1.35 : 1);
+  const x = r + Math.random() * (W - r * 2);
+  G.balls.push({ x, bx: x, y: H + r * 1.6, r: type === "gold" ? r * .8 : r, vy: sp, type, col: COLS[Math.floor(Math.random() * COLS.length)], ph: Math.random() * 6.28, wob: 6 + Math.random() * 14 });
+}
+function burst(x, y, c, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, v = 80 + Math.random() * 260; G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, c, life: .5 + Math.random() * .4, s: 3 + Math.random() * 4 }); } }
+function lose(n) { G.lives -= n; hearts(); if (G.lives <= 0 && !G.over) endGame(); }
+function endGame() {
+  G.over = true; G.run = false; sfx.over();
+  const sc = G.score, nb = sc > myStat.best; saveResult(sc);
+  setTimeout(() => {
+    $("game").classList.remove("on");
+    $("rtitle").textContent = nb && sc > 0 ? "🏆 New Best!" : "Game Over";
+    $("rsub").textContent = `Score ${sc} · Best ${myStat.best}`; show("scRes");
+  }, 600);
+}
+function update(dt) {
+  G.time += dt; G.spawn -= dt; if (G.spawn <= 0) { spawn(); G.spawn = Math.max(.3, 1 - G.score * .012) * (.7 + Math.random() * .6); }
+  for (let i = G.balls.length - 1; i >= 0; i--) {
+    const b = G.balls[i]; b.y -= b.vy * dt; b.x = b.bx + Math.sin(b.ph + G.time * 1.6) * b.wob;
+    if (b.y < -b.r * 2.4) { G.balls.splice(i, 1); if (b.type === "normal") { sfx.miss(); G.shake = .2; lose(1); } }
+  }
+  for (let i = G.parts.length - 1; i >= 0; i--) { const q = G.parts[i]; q.life -= dt; q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.life <= 0) G.parts.splice(i, 1); }
+  if (G.shake > 0) G.shake -= dt;
+}
+function drawBalloon(b) {
+  const rx = b.r, ry = b.r * 1.2, g = ctx.createRadialGradient(b.x - rx * .35, b.y - ry * .4, rx * .1, b.x, b.y, ry * 1.1);
+  const c = b.type === "gold" ? ["#fff59d", "#f9a800"] : b.type === "bomb" ? ["#666", "#111"] : b.col;
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.x, b.y + ry); ctx.quadraticCurveTo(b.x + Math.sin(G.time * 3 + b.ph) * 8, b.y + ry + 22, b.x, b.y + ry + 44); ctx.stroke();
+  g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(b.x, b.y, rx, ry, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(b.x, b.y + ry - 2); ctx.lineTo(b.x - 6, b.y + ry + 8); ctx.lineTo(b.x + 6, b.y + ry + 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.beginPath(); ctx.ellipse(b.x - rx * .38, b.y - ry * .45, rx * .2, ry * .3, -.5, 0, 7); ctx.fill();
+  if (b.type !== "normal") { ctx.font = Math.round(rx * 1.1) + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.type === "gold" ? "⭐" : "💣", b.x, b.y); }
+}
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (G.shake > 0) ctx.translate((Math.random() - .5) * 10, (Math.random() - .5) * 10);
+  G.balls.forEach(drawBalloon);
+  G.parts.forEach(q => { ctx.globalAlpha = Math.max(0, Math.min(1, q.life * 2)); ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.s, q.s); }); ctx.globalAlpha = 1;
+}
+let lt = performance.now();
+function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.05, (t - lt) / 1000); lt = t; if (!$("game").classList.contains("on")) return; if (G.run) update(dt); draw(); }
+requestAnimationFrame(frame);
+cv.addEventListener("pointerdown", e => {
+  if (!G.run) return; const x = e.clientX, y = e.clientY;
+  for (let i = G.balls.length - 1; i >= 0; i--) {
+    const b = G.balls[i], dx = (x - b.x) / (b.r * 1.25), dy = (y - b.y) / (b.r * 1.45);
+    if (dx * dx + dy * dy <= 1) {
+      G.balls.splice(i, 1); burst(b.x, b.y, (b.type === "gold" ? ["#fff59d", "#f9a800"] : b.type === "bomb" ? ["#666", "#111"] : b.col)[1], 16);
+      if (b.type === "bomb") { sfx.bomb(); G.shake = .35; lose(1); }
+      else { G.score += b.type === "gold" ? 5 : 1; $("sc").textContent = G.score; b.type === "gold" ? sfx.gold() : sfx.pop(); }
+      return;
+    }
+  }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && G.run) { G.run = false; $("game").classList.remove("on"); show("scMenu"); } });
+
+/* ===== NAV ===== */
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+$("bLb").onclick = () => show("scLb");
+$("bPlay").onclick = start; $("bRe").onclick = start;
+const toMenu = () => { G.run = false; $("game").classList.remove("on"); show("scMenu"); };
+$("bMenu").onclick = $("bExit").onclick = toMenu;
+history.replaceState({ lg: 0 }, ""); history.pushState({ lg: 1 }, "");
+addEventListener("popstate", () => {
+  const on = document.querySelector("#lg .scr.on"), id = on ? on.id : "";
+  if (id === "load" || (id === "scMenu" && !$("game").classList.contains("on"))) { history.back(); return; }
+  history.pushState({ lg: 1 }, ""); toMenu();
+});
+setTimeout(() => { if (!auth.currentUser && !document.querySelector("#lg .scr.on") && !$("game").classList.contains("on")) showLoginButton(); }, 8000);
+</script>
+</body>
+</html>
