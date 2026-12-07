@@ -137,10 +137,12 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, bro
 import { getDatabase, ref as rr, set as rs, update as ru, remove as rm, onValue, onDisconnect, get as rg, runTransaction } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, setDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-/* ===== FIREBASE CONFIG (same project as the racing game) ===== */
+/* ===== FIREBASE CONFIG (same project as the racing game) =====
+   AUTH_DOMAIN: leave "" normally. If login still ends on a blank white page, see the note about the /__/auth proxy and set it to your own host (e.g. "merryverse.vercel.app"). */
+const AUTH_DOMAIN = "";
 const firebaseConfig = {
   apiKey: "AIzaSyDuXxHJ0vnBiAn4SOvsCN-vRaOvB5DCWso",
-  authDomain: "merryverse-official.firebaseapp.com",
+  authDomain: AUTH_DOMAIN || "merryverse-official.firebaseapp.com",
   projectId: "merryverse-official",
   storageBucket: "merryverse-official.firebasestorage.app",
   messagingSenderId: "583720884212",
@@ -274,14 +276,22 @@ async function saveStat(win) {
   try { await setDoc(doc(db, "ludo_scores", me.uid), { uid: me.uid, name: me.displayName || "Player", photoURL: me.photoURL || "", score: increment(win ? 1 : 0), played: increment(1), updatedAt: Date.now() }, { merge: true }); } catch (e) { console.error(e); }
 }
 
-/* ===== SIGN-IN: popup first (works in webviews), redirect only as fallback; always shows Google's account chooser ===== */
+/* ===== SIGN-IN: webview -> redirect (popups end on a blank white page there), browser -> popup with redirect fallback ===== */
+const UA = navigator.userAgent;
+const IN_WEBVIEW = /; wv\)|\bwv\b|FBAN|FBAV|Instagram|Line\//i.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari/.test(UA));
+let signing = false;
 async function signIn() {
-  try { await signInWithPopup(auth, provider); return true; }
-  catch (e) {
-    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) { signInWithRedirect(auth, provider); return false; }
-    if (e.code !== "auth/popup-closed-by-user") { console.error(e); toast("Login failed: " + (e.code || e.message)); }
-    return false;
-  }
+  if (signing) return false; signing = true;
+  try {
+    if (IN_WEBVIEW) { await signInWithRedirect(auth, provider); return false; }
+    try { await signInWithPopup(auth, provider); return true; }
+    catch (e) {
+      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) { await signInWithRedirect(auth, provider); return false; }
+      if (e.code !== "auth/popup-closed-by-user") { console.error(e); toast("Login failed: " + (e.code || e.message)); }
+      return false;
+    }
+  } catch (e) { console.error(e); toast("Login failed: " + (e.code || e.message)); return false; }
+  finally { signing = false; }
 }
 
 /* ===== LOGIN (saved in the browser: cached profile shows the menu instantly, Google sign-in only when really signed out) ===== */
@@ -294,7 +304,7 @@ function showLoginButton() {
 const ready = () => { if (auth.currentUser) return true; toast("Connecting... try again"); return false; };
 let booted = false;
 try { const u = JSON.parse(LS("lg_user") || "null"), st = JSON.parse(LS("lg_stat") || "null"); if (u && u.uid) { me = u; if (st) myStat = st; $("pname").textContent = myName(); setAv($("mav"), u.photoURL, myName()); showStat(); $("load").classList.remove("on"); show("scMenu"); } } catch (e) {}
-getRedirectResult(auth).catch(e => console.error(e));
+getRedirectResult(auth).catch(e => { console.error(e); toast("Login failed: " + (e.code || e.message)); });
 onAuthStateChanged(auth, async user => {
   if (user) {
     me = user; localStorage.setItem("lg_user", JSON.stringify({ uid: user.uid, displayName: user.displayName || "Player", photoURL: user.photoURL || "" }));
@@ -559,6 +569,8 @@ addEventListener("popstate", () => {
   else if (id === "scLobby") { leave(); goMenu("scMenu"); }
   else show("scMenu");
 });
+setTimeout(() => { if (!auth.currentUser && !document.querySelector("#lg .scr.on") && !$("game").classList.contains("on")) showLoginButton(); }, 8000);
+addEventListener("error", e => toast("Error: " + (e.message || "unknown")));
 face(1);
 </script>
 </body>
