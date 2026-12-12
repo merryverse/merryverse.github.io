@@ -336,7 +336,7 @@ window.saveScore = async score => {
 <script>
 // ---------- TV / low-power detection (add ?lite=1 to the link to force it on any device) ----------
 const LITE = /SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|AFTM|AFTT|AFTB|GoogleTV|VIDAA|Hisense|Android.*TV/i.test(navigator.userAgent) || /[?&]lite=1/.test(location.search);
-let renderScale = LITE ? 0.6 : 1;
+let renderScale = LITE ? 0.8 : 1;
 // Standard material on phones/PC, lightweight Lambert material in lite mode
 function SM(o) {
   if (!LITE) return new THREE.MeshStandardMaterial(o);
@@ -352,7 +352,7 @@ setTimeout(() => { const l = $("loading-message"); if (l.style.display !== "none
 const renderer = new THREE.WebGLRenderer(LITE ? { antialias: false, powerPreference: "high-performance" } : { antialias: true });
 renderer.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = !LITE;
-if (!LITE) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2; }
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%";
 document.body.prepend(renderer.domElement);
@@ -362,8 +362,8 @@ const scene = new THREE.Scene();
   const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#2f6fc4"); gr.addColorStop(.6, "#8fc1ec"); gr.addColorStop(1, "#d9ebf7");
   g.fillStyle = gr; g.fillRect(0, 0, 16, 256); scene.background = new THREE.CanvasTexture(c);
 }
-scene.fog = LITE ? new THREE.Fog(0xcfe4f4, 70, 200) : new THREE.Fog(0xcfe4f4, 140, 400);
-const cam = new THREE.PerspectiveCamera(62, 1, .1, LITE ? 300 : 560);
+scene.fog = LITE ? new THREE.Fog(0xcfe4f4, 110, 300) : new THREE.Fog(0xcfe4f4, 140, 400);
+const cam = new THREE.PerspectiveCamera(62, 1, .1, LITE ? 380 : 560);
 function resize() { renderer.setSize(innerWidth * renderScale, innerHeight * renderScale, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
 
@@ -393,7 +393,7 @@ function bendRoad() {
 
 function canvasTex(draw, w, h, rx, ry) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = LITE ? 1 : 4; return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = LITE ? 2 : 4; return t;
 }
 const roadTex = canvasTex((g, w, h) => {
   g.fillStyle = "#3a3c42"; g.fillRect(0, 0, w, h);
@@ -411,23 +411,23 @@ for (const s of [-1, 1]) {
 }
 
 // ---------- Scenery ----------
-const mat = (c, o) => SM(Object.assign({ color: c, roughness: .45, metalness: .5 }, o || {}));
+const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .45, metalness: .5 }, o || {}));
 function box(w, h, d, m, x, y, z, p) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = !LITE; p.add(b); return b; }
 const winTex = [0, 1].map(k => canvasTex((g, w, h) => {
   g.fillStyle = k ? "#6d7a8c" : "#a68a6d"; g.fillRect(0, 0, w, h);
   for (let y = 6; y < h; y += 22) for (let x = 8; x < w; x += 20) { g.fillStyle = Math.random() < .35 ? "#ffe9a8" : "#2b3648"; g.fillRect(x, y, 11, 13); }
 }, 128, 256, 1, 1));
 const metal = mat(0xb9c0cc), poleM = mat(0x555a66), lampM = mat(0xfff3b0, { emissive: 0xffe082, emissiveIntensity: 1.2 });
-const scenery = [], SC_N = LITE ? 16 : 28, SC_LEN = SC_N * 14;
+const scenery = [], SC_N = LITE ? 22 : 28, SC_LEN = SC_N * 14;
 for (let i = 0; i < SC_N; i++) for (const s of [-1, 1]) {
   const g = new THREE.Group();
   box(.25, 7, .25, poleM, s * 7.6, 3.5, 0, g); box(1.9, .2, .3, poleM, s * 6.7, 7, 0, g); box(.7, .15, .4, lampM, s * 5.9, 6.9, 0, g);
   box(.1, .35, 13.6, metal, s * 7.0, .62, 0, g);
-  if (!LITE) {
-    for (const pz of [-6, 0, 6]) box(.12, .6, .12, poleM, s * 7.0, .3, pz, g);
+  {
+    if (!LITE) for (const pz of [-6, 0, 6]) box(.12, .6, .12, poleM, s * 7.0, .3, pz, g);
     const tz = 7 * (i % 2 ? 1 : -1), k = .8 + Math.random() * .6, tm = mat(0x2e7d32 + (i % 3) * 0x0a1400, { metalness: 0, roughness: 1 });
     box(.5, 2, .5, mat(0x5d4037, { metalness: 0 }), s * 11, 1, tz, g);
-    [[2.3, 3, 3], [1.8, 2.6, 4.5], [1.2, 2, 5.9]].forEach(([r, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r * k, h * k, 8), tm); c.position.set(s * 11, y * k, tz); c.castShadow = true; g.add(c); });
+    [[2.3, 3, 3], [1.8, 2.6, 4.5], [1.2, 2, 5.9]].forEach(([r, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r * k, h * k, LITE ? 6 : 8), tm); c.position.set(s * 11, y * k, tz); c.castShadow = true; g.add(c); });
   }
   if (i % 3 === 0) { const h = 8 + Math.random() * 16; const b = new THREE.Mesh(new THREE.BoxGeometry(7, h, 7), SM({ map: winTex[i % 2], roughness: .8 })); b.position.set(s * 20, h / 2, 3); b.castShadow = !LITE; g.add(b); }
   g.position.z = -i * 14; scene.add(g); scenery.push(g);
@@ -443,8 +443,8 @@ const blobTex = (() => { const c = document.createElement("canvas"); c.width = c
 const blobM = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
 function wheel(g, x, z, r) {
   const pv = new THREE.Group(), spin = new THREE.Group(); pv.position.set(x, r, z); pv.add(spin);
-  const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .38, LITE ? 12 : 20), tireM); tire.rotation.z = Math.PI / 2; tire.castShadow = !LITE; spin.add(tire);
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * .62, r * .62, .4, LITE ? 8 : 14), rimM); rim.rotation.z = Math.PI / 2; spin.add(rim);
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .38, LITE ? 16 : 20), tireM); tire.rotation.z = Math.PI / 2; tire.castShadow = !LITE; spin.add(tire);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * .62, r * .62, .4, LITE ? 12 : 14), rimM); rim.rotation.z = Math.PI / 2; spin.add(rim);
   for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.42, .05, r * 1.2), darkM); sp.rotation.x = i * Math.PI / 5; spin.add(sp); }
   g.add(pv); return spin;
 }
@@ -455,7 +455,7 @@ function extr(pts, depth, m, bev) {
   const me = new THREE.Mesh(geo, m); me.castShadow = !LITE; return me;
 }
 function makeCar(color, kind) {
-  const g = new THREE.Group(), m = SM({ color, roughness: .28, metalness: .7 });
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color, roughness: .28, metalness: .7 });
   g.userData.wheels = []; g.userData.tail = [];
   const lamp = (c, x, y, z, tail) => { const lm = mat(c, { emissive: c, emissiveIntensity: tail ? 1.4 : 2 }); if (tail) g.userData.tail.push(lm); return box(.5, .2, .08, lm, x, y, z, g); };
   let L;
@@ -520,7 +520,7 @@ function freeCar(c) { scene.remove(c); if (!LITE) return; (carPool[c.userData.ke
 // ---------- Sparks ----------
 const sGeo = new THREE.BoxGeometry(.12, .12, .12), sMats = [0xffb300, 0xffffff, 0xff5722].map(c => new THREE.MeshBasicMaterial({ color: c }));
 function burst(x, z) {
-  const n = LITE ? 12 : 28;
+  const n = LITE ? 20 : 28;
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(sGeo, sMats[i % 3]); m.position.set(x, .5 + Math.random() * .6, z);
     m.userData = { vx: (Math.random() - .5) * 10, vy: 2 + Math.random() * 5, vz: (Math.random() - .5) * 8, life: .55 };
@@ -530,7 +530,7 @@ function burst(x, z) {
 
 // ---------- Audio ----------
 const slMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }), lines = [];
-for (let i = 0; i < (LITE ? 12 : 26); i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, 4), slMat); m.position.set((Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 7), .4 + Math.random() * 5, -60 + Math.random() * 70); scene.add(m); lines.push(m); }
+for (let i = 0; i < (LITE ? 20 : 26); i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, 4), slMat); m.position.set((Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 7), .4 + Math.random() * 5, -60 + Math.random() * 70); scene.add(m); lines.push(m); }
 
 let actx, eng, eng2, engGain, lpf, nGain, nbp;
 function initAudio() {
@@ -644,10 +644,11 @@ function spawnTraffic() {
   u.v0 = u.v = kind === "truck" ? 30 + Math.random() * 10 : kind === "rickshaw" ? 14 + Math.random() * 8 : kind === "auto" ? 26 + Math.random() * 10 : 45 + Math.random() * 25;
   c.position.set(LANES[l], 0, -300); scene.add(c); traffic.push(c);
 }
+const coinGeo = new THREE.OctahedronGeometry(.55);
 function spawnCoin() {
   const l = Math.floor(Math.random() * 4);
   for (let i = 0; i < 4; i++) {
-    const m = new THREE.Mesh(new THREE.OctahedronGeometry(.55), cMat); m.userData.lx = LANES[l]; m.position.set(LANES[l], 1.1, -290 - i * 8); scene.add(m); coins.push(m);
+    const m = new THREE.Mesh(coinGeo, cMat); m.userData.lx = LANES[l]; m.position.set(LANES[l], 1.1, -290 - i * 8); scene.add(m); coins.push(m);
   }
 }
 function gameOver(why) {
@@ -832,7 +833,7 @@ function loop(now) {
   // auto quality: if FPS stays under 40, lower the render resolution step by step
   const fd = now - (loop.p || now); loop.p = now;
   if (fd < 250) { fpsN++; fpsT += fd; }
-  if (LITE && fpsT > 2000) { const f = fpsN * 1000 / fpsT; fpsN = 0; fpsT = 0; if (f < 40 && renderScale > 0.4) { renderScale = Math.max(0.4, renderScale - 0.1); resize(); } }
+  if (LITE && fpsT > 2000) { const f = fpsN * 1000 / fpsT; fpsN = 0; fpsT = 0; if (f < 30 && renderScale > 0.6) { renderScale = Math.max(0.6, renderScale - 0.05); resize(); } }
   const play = state === "play", moving = state !== "pause";
 
   if (play) {
@@ -907,15 +908,14 @@ function loop(now) {
     slMat.opacity = Math.min(.45, Math.max(0, (eff - 110) / 90));
     lines.forEach(l => { l.position.z += dz * 1.4; if (l.position.z > 12) l.position.z -= 75; });
 
-    $("score").textContent = Math.floor(score);
-    $("prog-bar").style.width = Math.min(100, dist / GOAL * 100) + "%";
+    const hudTick = !LITE || now - (loop.d || 0) > 120; if (hudTick) loop.d = now; // TV: update HUD text ~8x/sec instead of every frame
+    if (hudTick) { $("score").textContent = Math.floor(score); $("prog-bar").style.width = Math.min(100, dist / GOAL * 100) + "%"; }
     if (dist >= GOAL) {
       score += 100;
       if (mode === "multi") { myFin = mp.now ? mp.now() : Date.now(); if (mp.finish) mp.finish(); }
       gameOver("finish");
     }
-    $("speed").textContent = Math.floor(eff * 2.4);
-    $("nitro-bar").style.width = nitro + "%";
+    if (hudTick) { $("speed").textContent = Math.floor(eff * 2.4); $("nitro-bar").style.width = nitro + "%"; }
     if (mode === "multi" && now - lastSend > 120) {
       lastSend = now; if (mp.send) mp.send({ x: +px.toFixed(2), d: Math.round(dist), v: Math.round(speed), s: Math.floor(score) });
       const st = standings(), me = mp.uid && mp.uid(); $("rank").textContent = (st.findIndex(p => p.u === me) + 1) + "/" + st.length;
