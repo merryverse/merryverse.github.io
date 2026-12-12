@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#087f83">
+<title>HealthCare | Personal Health Portal</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Font Awesome: non-blocking -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
+
+<style>
+:root{--primary:#087f83;--primary2:#13aaa1;--dark:#123b43;--bg:#f3f8f8;--white:#fff;--muted:#82979b;--border:#e7eeee;--shadow:0 8px 30px rgba(18,59,67,.055)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);-webkit-tap-highlight-color:transparent}
+button,input,select{font-family:inherit}
+a{text-decoration:none;color:inherit}
+.wrapper{max-width:1180px;margin:auto;padding:24px}
+
+/* LOADING & AUTH STATE */
+#loading-message{text-align:center;padding-top:150px;font-size:1.2rem;font-weight:bold;color:var(--primary)}
+#content-wrapper{display:none}
+.login-btn{background:var(--primary);color:white;border:0;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 5px 15px rgba(8,127,131,.2);transition:.2s}
+.login-btn:hover{background:#06696c;transform:translateY(-2px)}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:47px;height:47px;background:linear-gradient(135deg,#087f83,#13b5aa);color:white;display:grid;place-items:center;border-radius:15px;font-size:22px}
+.brand h2{font-size:21px;font-weight:800}
+.brand p{font-size:11px;color:var(--muted)}
+.header-date{font-size:12px;color:var(--muted);background:white;padding:11px 15px;border-radius:12px;border:1px solid var(--border)}
+
+/* HERO */
+.hero{background:linear-gradient(115deg,#075c65,#087f83 60%,#13aaa1);border-radius:20px;padding:20px 24px;color:white;position:relative;overflow:hidden;box-shadow:0 10px 25px #087f8325}
+.hero:before{content:"";position:absolute;width:200px;height:200px;right:-50px;top:-100px;border:30px solid #ffffff12;border-radius:50%}
+.hero-content{position:relative;z-index:1}
+.hero-label{font-size:10px;letter-spacing:1px;color:#b8e9e5;font-weight:700;margin-bottom:8px}
+.hero h1{font-size:clamp(20px,4vw,28px);line-height:1.2;max-width:550px;margin-bottom:8px}
+.hero p{color:#d4eeee;font-size:12px;line-height:1.5;max-width:480px}
+.hero-btn{display:inline-flex;align-items:center;gap:7px;background:white;color:var(--primary);padding:10px 15px;border-radius:9px;font-weight:700;font-size:11px;margin-top:12px}
+
+/* SECTIONS */
+.section{margin-top:35px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.section-head h3{font-size:18px;font-weight:800}
+.section-head p{color:var(--muted);font-size:11px;margin-top:4px}
+.section-icon{width:38px;height:38px;background:#e1f4f2;color:var(--primary);display:grid;place-items:center;border-radius:12px}
+
+/* ADMIN PANEL */
+.admin-panel-box{display:none;background:#edf4ff;border:1px solid #c9ddff;border-radius:14px;padding:13px 15px;margin-bottom:14px}
+.admin-panel-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-panel-label{font-size:11.5px;font-weight:800;color:#1e4b8f;display:flex;align-items:center;gap:6px}
+
+/* USER BAR */
+.user-bar{background:#eaf7f5;padding:15px;border-radius:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border:1px solid #d2ece8;position:relative}
+.user-info{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+.user-avatar{width:42px;height:42px;border-radius:50%;background:var(--primary);color:white;display:grid;place-items:center;font-weight:800;font-size:15px;overflow:hidden;flex-shrink:0}
+.user-avatar img{width:100%;height:100%;object-fit:cover}
+.user-details{flex:1;min-width:0;overflow:hidden}
+.user-details h4{color:var(--primary);font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-details p{font-size:10.5px;color:#93a6aa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.switch-account-btn{background:white;border:1px solid #a8dcd6;color:var(--primary);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px rgba(8,127,131,.1);transition:all .2s ease;flex-shrink:0}
+.switch-account-btn:hover{background:var(--primary);color:white;transform:translateY(-2px);box-shadow:0 6px 15px rgba(8,127,131,.2)}
+.family-bar{width:100%;padding-top:12px;border-top:1px dashed #c0e0dc;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.family-bar>span{font-size:11px;font-weight:700;color:#075c65}
+.select-trigger-btn{padding:7px 12px;border-radius:8px;border:1px solid var(--primary);font-size:11px;font-weight:600;background:white;color:var(--dark);outline:none;flex:1;max-width:300px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;transition:.2s;min-width:0}
+.select-trigger-btn:hover{border-color:#06696c;background:#f9fbfb}
+.select-trigger-btn.admin-btn-style{border-color:#3b76d1}
+.select-btn-text{flex:1;min-width:0;text-align:left}
+.select-btn-name{font-size:11.5px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.select-btn-email{font-size:9.5px;font-weight:400;color:#93a6aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:1px}
+
+/* REQUESTS */
+.requests-box{display:none;background:#fff8eb;border:1px solid #fde3b4;border-radius:13px;padding:13px 14px;margin-bottom:18px}
+.requests-box-title{font-size:12px;font-weight:800;color:#a66213;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.request-item{background:white;border:1px solid #f5e2be;border-radius:10px;padding:11px 12px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.request-item-info{font-size:11.5px;color:var(--dark);line-height:1.45}
+.request-email-sub{font-size:10px;color:#93a6aa;font-weight:400}
+.request-actions{display:flex;gap:6px;flex-wrap:wrap}
+.req-btn{border:0;padding:7px 11px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.req-accept-view{background:#087f83;color:white}
+.req-accept-edit{background:#159968;color:white}
+.req-reject{background:#fff0f0;color:#d66;border:1px solid #f7d6d6}
+
+/* QUICK LINKS */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.quick-card{background:white;padding:20px;border:1px solid var(--border);border-radius:17px;transition:.25s;box-shadow:var(--shadow);display:flex;align-items:center;gap:13px}
+.quick-card:hover,.record-card:hover{transform:translateY(-3px);border-color:#a8dcd6}
+.quick-icon{min-width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:19px}
+.quick-card h4{font-size:13px}
+.quick-card p{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* RECORDS */
+.records-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.record-card{background:white;border:1px solid var(--border);border-radius:18px;padding:19px;display:flex;align-items:center;gap:13px;transition:.2s;box-shadow:var(--shadow)}
+.avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:18px;font-weight:800;flex-shrink:0}
+.record-info{flex:1;min-width:0}
+.record-info h4{font-size:13px;overflow-wrap:anywhere}
+.record-info p{color:var(--muted);font-size:10px;margin-top:5px}
+.record-arrow{color:#9db2b4;font-size:13px}
+
+/* TOOLS */
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tool-card{background:white;border:1px solid var(--border);border-radius:19px;padding:21px;box-shadow:var(--shadow)}
+.tool-top{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.tool-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:18px}
+.tool-top h4{font-size:14px}
+.tool-top p{font-size:10px;color:var(--muted);margin-top:3px}
+.field{margin-bottom:12px;position:relative}
+.field label{display:block;font-size:11px;color:#647d81;font-weight:600;margin-bottom:7px}
+.field input,.field select{width:100%;border:1px solid var(--border);background:#f8fbfb;padding:12px;border-radius:10px;outline:none;font-size:13px;color:var(--dark)}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+.suggestions-list{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--border);border-radius:8px;max-height:180px;overflow-y:auto;z-index:99;box-shadow:var(--shadow);display:none}
+.suggestion-item{padding:9px 12px;font-size:12px;cursor:pointer;border-bottom:1px solid #f1f5f5;color:var(--dark)}
+.suggestion-item:hover{background:#eaf7f5;color:var(--primary);font-weight:600}
+.action-btn{width:100%;background:var(--primary);color:white;border:0;border-radius:10px;padding:12px;font-size:12px;font-weight:700;cursor:pointer}
+.result{margin-top:13px;padding:13px;background:#eaf7f5;border-radius:11px;color:#087f83;font-size:12px;line-height:1.7;display:none}
+.result strong{font-size:19px;display:block}
+
+/* MEDICATION */
+.reminder-card{background:white;border:1px solid var(--border);border-radius:19px;padding:22px;box-shadow:var(--shadow)}
+.reminder-card h4{font-size:14px}
+.med-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.full-field{grid-column:1/-1}
+.med-time-row{display:flex;gap:9px}
+.med-time-row input{flex:1;min-width:0}
+.med-time-row button{width:auto;white-space:nowrap;padding:0 15px}
+.time-list{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 17px}
+.time-chip{display:inline-flex;align-items:center;gap:7px;background:#eaf7f5;color:#087f83;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}
+.time-chip button{border:0;background:none;color:#d66;cursor:pointer}
+.med-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat-box{padding:14px;background:#f5f9f9;border-radius:12px}
+.stat-box span{font-size:10px;color:var(--muted)}
+.stat-box strong{display:block;font-size:22px;margin-top:5px}
+.med-row{background:#f9fbfb;border:1px solid #e9eeee;border-radius:13px;padding:14px;margin-top:10px}
+.med-row.morning{background:#e0f2fe;border-color:#bae6fd}
+.med-row.midday{background:#fed7aa;border-color:#fdba74}
+.med-row.night{background:#f1f5f9;border-color:#cbd5e1}
+.med-row-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.med-row h4{font-size:13px}
+.med-row p{font-size:10px;color:#64748b;margin-top:5px}
+.med-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.med-action{border:0;padding:9px 12px;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer}
+.med-action:disabled{opacity:.5;cursor:not-allowed}
+.med-taken{background:#159968;color:white}
+.med-skipped{background:#d17c3c;color:white}
+.med-delete{background:#fff0f0;color:#d66}
+.med-edit{background:#e8f1ff;color:#4277c9}
+.med-add-jump{background:#087f83;color:white;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border:0;white-space:nowrap;flex-shrink:0}
+
+/* TABS */
+.med-tabs-wrapper{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:4px;margin:20px 0 12px;width:100%}
+.med-tabs{display:flex;gap:4px;flex-wrap:nowrap;flex-shrink:1;min-width:0}
+.med-tab{border:1px solid var(--border);background:white;padding:6px 8px;border-radius:7px;font-size:9.5px;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.med-tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.empty-add-container{text-align:center;padding:15px}
+.notification-box{margin-top:20px;background:#eaf7f5;padding:15px;border-radius:12px}
+.notification-box p{font-size:11px;color:#587b7d;margin:7px 0 12px;line-height:1.7}
+.status-text{font-size:10px;margin-top:9px;color:#587b7d}
+
+/* TOAST */
+#toast-notification{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:white;padding:12px 24px;border-radius:30px;font-size:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:transform .3s ease,opacity .3s ease;opacity:0;z-index:9999;display:flex;align-items:center;gap:8px}
+#toast-notification.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* MODALS */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:99999;display:none;justify-content:center;align-items:center;backdrop-filter:blur(4px)}
+.modal-box{background:white;padding:25px;border-radius:16px;width:90%;max-width:340px;box-shadow:0 15px 35px rgba(0,0,0,.2)}
+.modal-box h4{font-size:16px;color:var(--dark);margin-bottom:8px}
+.modal-box p{font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.modal-box input,.modal-box select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;margin-bottom:12px;outline:none;background:#f8fbfb;color:var(--dark)}
+.modal-box input:focus,.modal-box select:focus{border-color:var(--primary)}
+.modal-label{display:block;font-size:11px;font-weight:600;color:#647d81;margin-bottom:5px}
+.modal-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.modal-btn{padding:9px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:0}
+.modal-cancel{background:#f1f5f5;color:var(--muted)}
+.modal-submit{background:var(--primary);color:white}
+.selector-overlay{z-index:99998;align-items:center}
+.selector-box{max-height:75vh;display:flex;flex-direction:column;padding:20px 15px;width:92%;max-width:360px}
+.selector-list{overflow-y:auto;flex:1;margin-top:5px}
+.account-item{padding:11px 12px;border-bottom:1px solid #f1f5f5;font-size:13px;color:var(--dark);cursor:pointer;display:flex;align-items:center;gap:10px;transition:.2s}
+.account-item:last-child{border-bottom:none}
+.account-item:hover{background:#f3f8f8;color:var(--primary)}
+.account-item.active{background:#eaf7f5;color:var(--primary);font-weight:700;border-radius:8px;border-bottom:none;margin-bottom:4px}
+.account-item.pending-item{opacity:.72;cursor:default;background:#fafafa}
+.account-item i{font-size:15px;color:#a8ced0;flex-shrink:0}
+.account-item.active i{color:var(--primary)}
+.account-item-name{font-size:13px;font-weight:700;line-height:1.3;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.account-item-email{font-size:10px;font-weight:400;color:#93a6aa;word-break:break-all;margin-top:2px}
+.account-delete-icon{background:#fff0f0;color:#d66;border:1px solid #f5d0d0;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;cursor:pointer;flex-shrink:0;font-size:11px}
+.account-delete-icon:hover{background:#d66;color:white}
+.admin-modal-footer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;margin-top:10px;border-top:1px dashed #c0e0dc}
+.admin-footer-btn{padding:9px 6px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #c0e0dc;background:#f5fbfa;color:var(--primary);display:flex;align-items:center;justify-content:center;gap:5px}
+.admin-footer-btn.add-btn{background:var(--primary);color:white;border-color:var(--primary)}
+.admin-footer-btn.del-btn{background:#fff5f5;color:#d66;border-color:#f3cccc}
+.admin-footer-btn.del-btn.active{background:#d66;color:white;border-color:#d66}
+
+/* FOOTER */
+.footer{margin-top:40px;padding:25px 10px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:11px;line-height:2}
+.footer strong{color:var(--primary)}
+
+@media(max-width:560px){
+ .wrapper{padding:15px}
+ .header{margin-bottom:20px}
+ .brand h2{font-size:18px}
+ .header-date{font-size:10px;padding:9px}
+ .hero{padding:18px 15px;border-radius:16px}
+ .hero h1{font-size:22px;margin-bottom:6px}
+ .hero p{font-size:11.5px;margin-bottom:8px;line-height:1.4}
+ .hero-btn{margin-top:6px;padding:9px 14px}
+ .quick-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .quick-card{padding:14px 11px;gap:10px}
+ .quick-icon{min-width:38px;height:38px;font-size:16px}
+ .quick-card h4{font-size:11px}
+ .quick-card p{font-size:9px}
+ .records-grid,.tools-grid{grid-template-columns:1fr}
+ .record-card{padding:15px}
+ .section{margin-top:29px}
+ .reminder-card{padding:16px}
+ .med-form-grid{grid-template-columns:1fr}
+ .full-field{grid-column:auto}
+ .med-stats{gap:6px}
+ .stat-box{padding:11px}
+ .stat-box strong{font-size:19px}
+ .select-trigger-btn{max-width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Prompt Modal -->
+<div id="customPromptOverlay" class="modal-overlay">
+  <div class="modal-box">
+    <h4 id="promptModalTitle">Add Family Member</h4>
+    <p id="promptModalDesc">Enter a family member's Gmail address.</p>
+    <label class="modal-label">Gmail Address</label>
+    <input type="email" id="promptEmailInput" placeholder="e.g. member@gmail.com">
+    <div id="promptNameWrapper" style="display:none;">
+      <label class="modal-label">Full Name (Optional)</label>
+      <input type="text" id="promptNameInput" placeholder="e.g. Mashayekh Ahmed">
+    </div>
+    <div id="promptAccessWrapper">
+      <label class="modal-label">Requested Access Level</label>
+      <select id="promptAccessSelect">
+        <option value="view">View Only (দেখতে পারবেন)</option>
+        <option value="edit">Can Edit (ওষুধ যোগ/পরিবর্তন করতে পারবেন)</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn modal-cancel" onclick="closeCustomPrompt(false)">Cancel</button>
+      <button class="modal-btn modal-submit" id="promptSubmitBtn" onclick="closeCustomPrompt(true)">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin selector -->
+<div id="adminSelectOverlay" class="modal-overlay selector-overlay" onclick="closeAdminSelector(event)">
+  <div class="modal-box selector-box" onclick="event.stopPropagation()">
+    <h4 style="margin-left:5px; margin-bottom: 10px;"><i class="fa-solid fa-user-shield" style="color:#1e4b8f;"></i> Admin View: Open Account</h4>
+    <div id="adminListContainer" class="selector-list"></div>
+    <div class="admin-modal-footer">
+      <button class="admin-footer-btn add-btn" onclick="closeAdminSelector(); openPromptModal('admin_add');"><i class="fa-solid fa-plus"></i> Add</button>
+      <button class="admin-footer-btn" onclick="closeAdminSelector(); openPromptModal('admin_view');"><i class="fa-solid fa-eye"></i> View</button>
+      <button class="admin-footer-btn del-btn" id="adminDeleteModeBtn" onclick="toggleAdminDeleteMode()"><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Family selector -->
+<div id="familySelectOverlay" class="modal-overlay selector-overlay" onclick="closeFamilySelector(event)">
+  <div class="modal-box selector-box" onclick="event.stopPropagation()">
+    <h4 style="margin-left:5px; margin-bottom: 10px;"><i class="fa-solid fa-users" style="color:var(--primary);"></i> Family View</h4>
+    <div id="familyListContainer" class="selector-list"></div>
+    <div class="account-item" style="color:var(--primary);font-weight:700;margin-top:8px;border-top:1px dashed #c0e0dc;border-bottom:none;padding-bottom:2px;" onclick="closeFamilySelector(); openPromptModal('family_request');">
+      <i class="fa-solid fa-plus-circle" style="color:var(--primary)"></i>
+      <div>+ Add Family Member...</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-notification"><i class="fa-solid fa-circle-check" style="color:#159968;"></i> <span id="toastText">Added successfully</span></div>
+
+<div id="loading-message">
+  <div style="font-size: 32px; color: var(--primary); margin-bottom: 10px;"><i class="fa-solid fa-notes-medical"></i></div>
+  <span id="loading-text">Loading...</span>
+  <div id="login-box" style="display: none; margin-top: 20px;">
+    <p style="font-size: 12px; color: #82979b; margin-bottom: 15px;">Please log in to access your portal</p>
+    <button onclick="doGoogleLogin()" class="login-btn"><i class="fa-brands fa-google"></i> Login with Google</button>
+  </div>
+</div>
+
+<div id="content-wrapper">
+<div class="wrapper">
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div><h2>HealthCare</h2><p>PERSONAL HEALTH PORTAL</p></div>
+  </div>
+  <div class="header-date" id="currentDate"></div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-label">YOUR HEALTH, YOUR PRIORITY</div>
+    <p>Your personal health space. Manage family medical records, explore medicines and access useful health tools — all in one place.</p>
+    <a href="#records" class="hero-btn"><i class="fa-solid fa-folder-open"></i> Explore Medical Records</a>
+  </div>
+</section>
+
+<!-- 1. OVERVIEW -->
+<section class="section" id="myOverviewSection">
+  <div class="section-head">
+    <div><h3>My Medication Overview</h3><p>Active schedules and daily dose tracker</p></div>
+    <div class="section-icon"><i class="fa-solid fa-capsules"></i></div>
+  </div>
+
+  <div class="reminder-card" id="medOverviewCard">
+
+    <div class="admin-panel-box" id="adminPanelBox">
+      <div class="admin-panel-row">
+        <span class="admin-panel-label"><i class="fa-solid fa-user-shield"></i> Admin View:</span>
+        <div class="select-trigger-btn admin-btn-style" onclick="openAdminSelector()">
+          <div class="select-btn-text">
+            <span id="adminActingName" class="select-btn-name">Loading...</span>
+            <span id="adminActingEmail" class="select-btn-email"></span>
+          </div>
+          <i class="fa-solid fa-chevron-down" style="color:#3b76d1;flex-shrink:0;"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar"><i class="fa-solid fa-user"></i></div>
+        <div class="user-details">
+          <h4 id="displayUserName">Loading...</h4>
+          <p id="displayUserEmail"></p>
+        </div>
+      </div>
+      <button class="switch-account-btn" onclick="switchGoogleAccount()" title="Switch Google Account">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+
+      <div class="family-bar" id="familyControls">
+        <span><i class="fa-solid fa-users"></i> Family View:</span>
+        <div class="select-trigger-btn" onclick="openFamilySelector()">
+          <div class="select-btn-text">
+            <span id="familySelectName" class="select-btn-name">Loading...</span>
+            <span id="familySelectEmail" class="select-btn-email"></span>
+          </div>
+          <i class="fa-solid fa-chevron-down" style="color:var(--muted);flex-shrink:0;"></i>
+        </div>
+      </div>
+    </div>
+
+    <div id="pendingRequestsBox" class="requests-box">
+      <div class="requests-box-title" id="pendingRequestsTitle"><i class="fa-solid fa-user-clock"></i> Incoming Family Requests</div>
+      <div id="pendingRequestsList"></div>
+    </div>
+
+    <h4 id="todaysOverviewHeading">Today's Overview</h4>
+
+    <div class="med-stats">
+      <div class="stat-box"><span>Total Doses</span><strong id="totalStat">0</strong></div>
+      <div class="stat-box"><span>Taken</span><strong id="takenStat" style="color:#159968">0</strong></div>
+      <div class="stat-box"><span>Pending</span><strong id="pendingStat" style="color:#d58b37">0</strong></div>
+    </div>
+
+    <div class="med-tabs-wrapper">
+      <div class="med-tabs">
+        <button class="med-tab active" onclick="setMedTab('today',this)">Today's Schedule</button>
+        <button class="med-tab" onclick="setMedTab('all',this)">All Medicines</button>
+        <button class="med-tab" onclick="setMedTab('history',this)">History</button>
+      </div>
+      <button class="med-add-jump" id="topAddJumpBtn" onclick="window.jumpToAddMedicine()"><i class="fa-solid fa-plus"></i> Add</button>
+    </div>
+
+    <div id="medContent" style="margin-top: 15px; margin-bottom: 10px;">
+      <div class="empty">No medicines scheduled today.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. RESOURCES -->
+<section class="section">
+  <div class="section-head">
+    <div><h3>Health Resources</h3><p>Useful healthcare resources at your fingertips</p></div>
+    <div class="section-icon"><i class="fa-solid fa-link"></i></div>
+  </div>
+  <div class="quick-grid">
+    <a class="quick-card" href="https://medex.com.bd/" target="_blank" rel="noopener">
+      <div class="quick-icon" style="background:#e4f5ed;color:#159968"><i class="fa-solid fa-pills"></i></div>
+      <div><h4>Medicine Index</h4><p>Explore MedEx BD</p></div>
+    </a>
+    <a class="quick-card" href="https://www.who.int/" target="_blank" rel="noopener">
+      <div class="quick-icon" style="background:#e8f1ff;color:#4285d4"><i class="fa-solid fa-globe"></i></div>
+      <div><h4>WHO Health</h4><p>Global health information</p></div>
+    </a>
+    <a class="quick-card" href="https://www.mayoclinic.org/" target="_blank" rel="noopener">
+      <div class="quick-icon" style="background:#fff1e6;color:#ed8a43"><i class="fa-solid fa-user-doctor"></i></div>
+      <div><h4>Medical Guide</h4><p>Mayo Clinic</p></div>
+    </a>
+    <a class="quick-card" href="https://www.nhs.uk/" target="_blank" rel="noopener">
+      <div class="quick-icon" style="background:#f1eaff;color:#8761d2"><i class="fa-solid fa-book-medical"></i></div>
+      <div><h4>Health Library</h4><p>NHS Information</p></div>
+    </a>
+  </div>
+</section>
+
+<!-- 3. RECORDS -->
+<section class="section" id="records">
+  <div class="section-head">
+    <div><h3>Family Medical Records</h3><p>Personal medical documents & reports</p></div>
+    <div class="section-icon"><i class="fa-solid fa-file-medical"></i></div>
+  </div>
+  <div class="records-grid">
+    <a class="record-card" href="https://drive.google.com/drive/folders/17ooTudC1I8LXtHF1VMic-LzBL7W0IG24" target="_blank" rel="noopener">
+      <div class="avatar" style="background:#e4efff;color:#4277c9">AK</div>
+      <div class="record-info"><h4>Md Abdul Khaleque</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
+      <i class="fa-solid fa-chevron-right record-arrow"></i>
+    </a>
+    <a class="record-card" href="https://drive.google.com/drive/folders/1Mxb0hfCT6gaTrw0fnT7girEPL_obFkKl" target="_blank" rel="noopener">
+      <div class="avatar" style="background:#fce9f2;color:#d15c91">SM</div>
+      <div class="record-info"><h4>Shariatunnesa Madina</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
+      <i class="fa-solid fa-chevron-right record-arrow"></i>
+    </a>
+    <a class="record-card" href="https://drive.google.com/drive/folders/1eeHjhgVEVt4S920rRAuN0Vvnsw9d6tG1" target="_blank" rel="noopener">
+      <div class="avatar" style="background:#e4f5ed;color:#159968">MA</div>
+      <div class="record-info"><h4>Mashayekh Ahmed</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
+      <i class="fa-solid fa-chevron-right record-arrow"></i>
+    </a>
+    <a class="record-card" href="https://drive.google.com/drive/folders/1P5K-8B0tOZ6atYHW1xNsMpqk2XYEVKU0" target="_blank" rel="noopener">
+      <div class="avatar" style="background:#fff0df;color:#d58b37">LA</div>
+      <div class="record-info"><h4>Lima Akter</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
+      <i class="fa-solid fa-chevron-right record-arrow"></i>
+    </a>
+    <a class="record-card" href="https://drive.google.com/drive/folders/1NqXfXAhqvIeLEKgMHR3Bf_JX2EosmjLI" target="_blank" rel="noopener">
+      <div class="avatar" style="background:#eeeaff;color:#8068c9">AM</div>
+      <div class="record-info"><h4>Ahmad Muttaqeen</h4><p><i class="fa-solid fa-folder-open"></i> Medical Records</p></div>
+      <i class="fa-solid fa-chevron-right record-arrow"></i>
+    </a>
+  </div>
+</section>
+
+<!-- 4. TOOLS -->
+<section class="section">
+  <div class="section-head">
+    <div><h3>Smart Health Tools</h3><p>Simple calculators for everyday health tracking</p></div>
+    <div class="section-icon"><i class="fa-solid fa-calculator"></i></div>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <div class="tool-top">
+        <div class="tool-icon" style="background:#e5f3ff;color:#3984ce"><i class="fa-solid fa-weight-scale"></i></div>
+        <div><h4>BMI Calculator</h4><p>Body Mass Index</p></div>
+      </div>
+      <div class="field"><label>Weight (KG)</label><input type="number" id="weight" placeholder="e.g. 70" min="1" max="500"></div>
+      <div class="field"><label>Height (CM)</label><input type="number" id="height" placeholder="e.g. 170" min="50" max="250"></div>
+      <button class="action-btn" onclick="calculateBMI()">Calculate BMI</button>
+      <div class="result" id="bmiResult"></div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-top">
+        <div class="tool-icon" style="background:#e4f7f7;color:#079eac"><i class="fa-solid fa-glass-water"></i></div>
+        <div><h4>Water Calculator</h4><p>Estimated daily fluid intake</p></div>
+      </div>
+      <div class="field"><label>Your Weight (KG)</label><input type="number" id="waterWeight" placeholder="e.g. 70" min="1" max="500"></div>
+      <button class="action-btn" onclick="calculateWater()">Calculate Intake</button>
+      <div class="result" id="waterResult"></div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-top">
+        <div class="tool-icon" style="background:#f3eaff;color:#9566c9"><i class="fa-solid fa-calendar-days"></i></div>
+        <div><h4>Age Calculator</h4><p>Calculate exact age</p></div>
+      </div>
+      <div class="field"><label>Date of Birth</label><input type="date" id="birthDate"></div>
+      <button class="action-btn" onclick="calculateAge()">Calculate Age</button>
+      <div class="result" id="ageResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ADD MEDICINE -->
+<section class="section" id="medicineManager">
+  <div class="section-head">
+    <div><h3>Add New Medicine</h3><p>Manage medicines and daily schedules</p></div>
+    <div class="section-icon"><i class="fa-solid fa-capsules"></i></div>
+  </div>
+
+  <div class="reminder-card">
+    <div id="medFormContainer">
+      <h4 style="margin-bottom:6px"><i class="fa-solid fa-plus-circle"></i> <span id="formTitleText">Add New Medicine</span></h4>
+      <p id="targetAccountNote" style="font-size:11px;color:var(--primary);margin-bottom:17px;font-weight:600;"></p>
+
+      <div class="med-form-grid">
+        <div class="field full-field">
+          <label>Medicine Name</label>
+          <input id="newMedName" placeholder="e.g. Paracetamol, Napa..." autocomplete="off" oninput="handleCloudMedSearch(this.value)">
+          <div id="medSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="field">
+          <label>Dosage</label>
+          <input id="newMedDose" placeholder="e.g. 1 tablet" autocomplete="off" oninput="handleDoseSearch(this.value)" onfocus="handleDoseSearch(this.value)">
+          <div id="doseSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="field">
+          <label>Reminder Time (Optional)</label>
+          <div class="med-time-row">
+            <input type="time" id="newMedTime">
+            <button class="action-btn" onclick="addMedTime()">+ Add</button>
+          </div>
+        </div>
+
+        <div class="full-field"><div id="selectedTimes" class="time-list"></div></div>
+
+        <div class="field">
+          <label>Dose Pattern (1+1+1 Format)</label>
+          <div style="display:flex;gap:8px;">
+            <select id="dosePattern" style="flex:1;" onchange="onPatternChange(this.value)">
+              <option value="">-- Select Pattern --</option>
+              <option value="1+1+1">1 + 1 + 1 (All times)</option>
+              <option value="1+0+1">1 + 0 + 1 (Morning & Night)</option>
+              <option value="1+0+0">1 + 0 + 0 (Morning Only)</option>
+              <option value="0+1+0">0 + 1 + 0 (Midday Only)</option>
+              <option value="0+0+1">0 + 0 + 1 (Night Only)</option>
+              <option value="1+1+0">1 + 1 + 0 (Morning & Midday)</option>
+              <option value="0+1+1">0 + 1 + 1 (Midday & Night)</option>
+            </select>
+            <select id="mealTiming" style="width:130px;">
+              <option value="After meal">After meal</option>
+              <option value="Before meal">Before meal</option>
+              <option value="With meal">With meal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field"><label>Start Date</label><input type="date" id="medStart"></div>
+        <div class="field"><label>End Date (Leave blank for Continuous)</label><input type="date" id="medEnd"></div>
+
+        <div class="field full-field">
+          <label>Additional Note (Optional)</label>
+          <input type="text" id="medNote" placeholder="e.g. Take with warm water, after 30 mins etc.">
+        </div>
+      </div>
+
+      <button class="action-btn" id="saveMedButton" onclick="saveMedicine()"><i class="fa-solid fa-save"></i> Save Medicine</button>
+    </div>
+
+    <div class="notification-box" style="margin-top: 25px;">
+      <div style="font-size:12px;font-weight:700;color:#087f83"><i class="fa-solid fa-bell"></i> Notification Settings</div>
+      <p>Enable notifications to receive medicine alerts on your device.</p>
+      <button class="action-btn" onclick="enableMedNotifications()">Enable / Test Notification</button>
+      <p id="notificationStatus" class="status-text">Notification permission not checked.</p>
+    </div>
+
+    <p style="font-size:10px;color:#82979b;margin-top:16px;line-height:1.8">
+      <i class="fa-solid fa-circle-info"></i>
+      This is a personal tracking tool, not a prescription system. Always follow your doctor's instructions.
+    </p>
+  </div>
+</section>
+
+<footer class="footer">
+  <strong><i class="fa-solid fa-heart-pulse"></i> HealthCare</strong>
+  <p>Your Personal Family Health Portal</p>
+  <p>Stay Healthy. Stay Informed. Stay Safe.</p>
+  <p style="margin-top:10px">© <span id="year"></span> Madina Manjeel </p>
+</footer>
+
+</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+  import {
+    initializeAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect,
+    getRedirectResult, signOut, indexedDBLocalPersistence, browserLocalPersistence,
+    browserPopupRedirectResolver
+  } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+  import {
+    getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, setDoc,
+    arrayUnion, doc, query, where
+  } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDuXxHJ0vnBiAn4SOvsCN-vRaOvB5DCWso",
+    authDomain: "merryverse-official.firebaseapp.com",
+    databaseURL: "https://merryverse-official-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "merryverse-official",
+    storageBucket: "merryverse-official.firebasestorage.app",
+    messagingSenderId: "583720884212",
+    appId: "1:583720884212:web:7d944f26b621d24c0d4ba1",
+    measurementId: "G-T8T99CH1ZG"
+  };
+
+  const app = initializeApp(firebaseConfig);
+
+  // ✅ লগইন সবসময় ব্রাউজারে সেভ থাকবে (IndexedDB, না হলে localStorage) — পারসিস্টেন্স শুরু থেকেই সেট
+  const auth = initializeAuth(app, {
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+    popupRedirectResolver: browserPopupRedirectResolver
+  });
+  const db = getFirestore(app);
+
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const ADMIN_EMAIL = "madina.manjeel@gmail.com";
+
+  const FAMILY_GROUP_1 = [
+    "mashayekh.ahmed.archives@gmail.com",
+    "shariatunnesa.madina@gmail.com",
+    "abdulkhalequebaf@gmail.com",
+    "lima.akter.1323@gmail.com",
+    "ahmad.muttaqeen@gmail.com"
+  ];
+  const FAMILY_GROUP_2 = [
+    "abdulkhalequebaf@gmail.com",
+    "shariatunnesa.madina@gmail.com",
+    "darulahmed467170@gmail.com",
+    "afia.ahmed.adiba@gmail.com",
+    "nusaiba.jannat.alifa@gmail.com"
+  ];
+  const DARUL_MODIFIABLE = [
+    "darulahmed467170@gmail.com",
+    "afia.ahmed.adiba@gmail.com",
+    "nusaiba.jannat.alifa@gmail.com"
+  ];
+  const FALLBACK_FULL_NAMES = {
+    "mashayekh.ahmed.archives@gmail.com": "Mashayekh Ahmed",
+    "mashayekh64@gmail.com": "Mashayekh Ahmed",
+    "madina.manjeel@gmail.com": "Madina Manjeel",
+    "shariatunnesa.madina@gmail.com": "Shariatunnesa Madina",
+    "abdulkhalequebaf@gmail.com": "Md Abdul Khaleque",
+    "lima.akter.1323@gmail.com": "Lima Akter",
+    "ahmad.muttaqeen@gmail.com": "Ahmad Muttaqeen",
+    "nusaiba.jannat.alifa@gmail.com": "Nusaiba Jannat Alifa",
+    "afia.ahmed.adiba@gmail.com": "Afia Ahmed Adiba",
+    "darulahmed467170@gmail.com": "Darul Ahmed"
+  };
+
+  const LS_USER = "hc_last_user";
+  const LS_CACHE = "hc_data_cache_v2";
+
+  let currentUser = null;
+  let actingEmail = null;
+  let viewingEmail = null;
+  let allMedicines = [];
+  let allHistory = [];
+  let allFamilyLinks = [];
+  let userProfiles = {};
+  let pendingTimes = [];
+  let currentTab = "today";
+  let editingId = null;
+  let sessionStarted = false;
+  let loadingData = false;
+
+  let promptMode = "family_request";
+  let isAdminDeleteMode = false;
+
+  let addedEmails = lsGet("hc_saved_emails", []);
+  let hiddenAdminEmails = lsGet("hc_hidden_admin_emails", []);
+
+  const ALL_PATTERN_TIMES = ["06:30", "13:00", "19:00"];
+  let globalMedicineDoses = {};
+  let allKnownDoses = new Set();
+
+  let globalMedicineNames = [
+    "Paracetamol","Napa","Napa Extra","Napa Extend","Napa Drop","Napa Syrup","Ace","Ace Plus","Ace Drop","Ace Syrup","Tylenol","Fexo","Rinex",
+    "Ibuprofen","Napa Fast","Ketorol","Diclofenac","Naproxen","Toradol","Tusca Syrup","Ascoril LS","Phensedyl","Benadryl","Boric Acid Ear Drop",
+    "Otrivin Nasal Drop","Xylometazoline","Monas 4","Monas 5","Monas 10","Montelukast","Fexo 120","Fexo 180","Histacin","Telfast","Bilastine","Ebast","Atrizin",
+    "Metformin 500","Glucophage","Glycomet","Glimepiride","Diamicron MR","Januvia 100","Jardiance 10","Galvus","Insulin Glargine","Lantus","Mixtard 30/70",
+    "Amlong 5","Amlodipine","Bisocor 5","Bisoprolol","Losan 50","Losartan Potassium","Valsartan","Olmesartan","Cardace","Ramipril","Atorvastatin","Rosuvastatin",
+    "Clopidogrel","Ecosprin 75","Concor","Propranolol","Nebivolol","Thyroxine 25 mcg","Thyroxine 50 mcg","Thyroxine 100 mcg","Eltroxin","Thyroid Tablet",
+    "Duphaston","Dydrogesterone","Folic Acid","PregnaCare","Gestone","Progesterone","Ovagyl","Metronidazole","Clomiphene","Letrozole","Drospirenone","Ethinylestradiol",
+    "Vaginal Suppository","Miconazole","Clotrimazole","Tranexamic Acid","Progynova","Napa Pediatric Drop","Orsaline","Zinc Drop",
+    "Ceevit Drop","Amodis Suspension","Cefixime Pediatric Drop","Azithromycin Syrup","Amoxicillin Suspension","Erythrocin Syrup","Salbutamol Syrup","Mucosolvan Syrup",
+    "Azithromycin 500","Azithrocin","Zithromax","Cefixime 200","Cefuroxime","Amoxicillin","Augmentin 625","Moxiclav","Ciprofloxacin 500","Levofloxacin 500",
+    "Doxycycline","Ceftriaxone","Erythromycin","Clindamycin","Seclo 20","Omeprazole","Pantix 20","Pantoprazole","Maxpro 20","Esomeprazole",
+    "Esoral 20","Sergel 20","Rabeprazole","Antacid Syrup","Mucaine Gel","Ceevit","Vitamin C","Calci-X","Calcium D3","Evion 400","Vitamin E",
+    "B-Complex","Neuro-B","Becosules","Multivitamin","Iron Tablet","Fefol","Chlorhexidine Gluconate 0.2%"
+  ];
+
+  function lsGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  const $ = id => document.getElementById(id);
+
+  function getUserInfo(email) {
+    if (!email) return { name: "", email: "", photoURL: "" };
+    const e = email.toLowerCase().trim();
+    if (currentUser && (currentUser.email || "").toLowerCase().trim() === e) {
+      return { name: currentUser.displayName || FALLBACK_FULL_NAMES[e] || e.split("@")[0], email: e, photoURL: currentUser.photoURL || "" };
+    }
+    const profile = userProfiles[e];
+    if (profile && profile.displayName) return { name: profile.displayName, email: e, photoURL: profile.photoURL || "" };
+    return { name: FALLBACK_FULL_NAMES[e] || e.split("@")[0], email: e, photoURL: "" };
+  }
+
+  function getDefaultFamilyViewList(email) {
+    if (!email) return [];
+    const e = email.toLowerCase().trim();
+    const list = new Set();
+    if (FAMILY_GROUP_1.includes(e)) FAMILY_GROUP_1.forEach(x => list.add(x));
+    if (FAMILY_GROUP_2.includes(e)) FAMILY_GROUP_2.forEach(x => list.add(x));
+    return Array.from(list);
+  }
+
+  function getAcceptedFamilyLinksFor(requesterEmail) {
+    if (!requesterEmail) return [];
+    const req = requesterEmail.toLowerCase().trim();
+    return allFamilyLinks.filter(l => (l.requesterEmail || "").toLowerCase().trim() === req && l.status === "accepted");
+  }
+  function getPendingSentLinksFor(requesterEmail) {
+    if (!requesterEmail) return [];
+    const req = requesterEmail.toLowerCase().trim();
+    return allFamilyLinks.filter(l => (l.requesterEmail || "").toLowerCase().trim() === req && l.status === "pending");
+  }
+
+  function canModifyTarget(loggedInEmail, targetEmail) {
+    if (!loggedInEmail || !targetEmail) return false;
+    const logged = loggedInEmail.toLowerCase().trim();
+    const target = targetEmail.toLowerCase().trim();
+    if (logged === ADMIN_EMAIL) return true;
+    if (logged === target) return true;
+    if (logged === "mashayekh.ahmed.archives@gmail.com" && FAMILY_GROUP_1.includes(target)) return true;
+    if (logged === "darulahmed467170@gmail.com" && DARUL_MODIFIABLE.includes(target)) return true;
+    const link = allFamilyLinks.find(l =>
+      (l.requesterEmail || "").toLowerCase().trim() === logged &&
+      (l.targetEmail || "").toLowerCase().trim() === target && l.status === "accepted");
+    return !!(link && link.accessLevel === "edit");
+  }
+
+  function canActingUserModify(actorEmail, targetEmail) {
+    if (!actorEmail || !targetEmail) return false;
+    const actor = actorEmail.toLowerCase().trim();
+    const target = targetEmail.toLowerCase().trim();
+    if (actor === target) return true;
+    if (actor === "mashayekh.ahmed.archives@gmail.com" && FAMILY_GROUP_1.includes(target)) return true;
+    if (actor === "darulahmed467170@gmail.com" && DARUL_MODIFIABLE.includes(target)) return true;
+    const link = allFamilyLinks.find(l =>
+      (l.requesterEmail || "").toLowerCase().trim() === actor &&
+      (l.targetEmail || "").toLowerCase().trim() === target && l.status === "accepted");
+    return !!(link && link.accessLevel === "edit");
+  }
+
+  /* ---------- Medicine name / dose suggestions ---------- */
+  function recordMedDoseInMemory(medName, medDose) {
+    if (!medName) return;
+    const cleanName = medName.trim();
+    if (!globalMedicineNames.some(n => n.toLowerCase() === cleanName.toLowerCase())) globalMedicineNames.push(cleanName);
+    if (medDose && medDose.trim()) {
+      const cleanDose = medDose.trim();
+      const key = cleanName.toLowerCase();
+      if (!globalMedicineDoses[key]) globalMedicineDoses[key] = [];
+      if (!globalMedicineDoses[key].some(d => d.toLowerCase() === cleanDose.toLowerCase())) globalMedicineDoses[key].push(cleanDose);
+      allKnownDoses.add(cleanDose);
+    }
+  }
+
+  function libraryKey(name) {
+    return String(name || "").trim().toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, "_").replace(/^_+|_+$/g, "") || "unnamed";
+  }
+
+  async function saveToMedicineLibrary(name, dose) {
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+    const cleanDose = (dose || "").trim();
+    try {
+      const payload = { name: cleanName, nameKey: cleanName.toLowerCase() };
+      if (cleanDose) payload.doses = arrayUnion(cleanDose);
+      await setDoc(doc(db, "medicine_library", libraryKey(cleanName)), payload, { merge: true });
+    } catch (e) { console.error("Medicine library save error:", e); }
+  }
+
+  // ব্যাকগ্রাউন্ডে লোড হয়, মূল পেইজ আটকায় না
+  async function loadGlobalMedicines() {
+    try {
+      allMedicines.forEach(d => recordMedDoseInMemory(d.name, d.dose));
+      const libSnap = await getDocs(collection(db, "medicine_library"));
+      libSnap.docs.forEach(d => {
+        const data = d.data();
+        if (!data || !data.name) return;
+        recordMedDoseInMemory(data.name, "");
+        (data.doses || []).forEach(ds => recordMedDoseInMemory(data.name, ds));
+      });
+    } catch (e) { console.error("Medicine library load error:", e); }
+  }
+
+  window.handleCloudMedSearch = function (val) {
+    const listEl = $("medSuggestions");
+    if (!val || val.trim().length < 1) { listEl.style.display = "none"; return; }
+    const filtered = globalMedicineNames.filter(m => m.toLowerCase().includes(val.toLowerCase())).slice(0, 40);
+    if (!filtered.length) { listEl.style.display = "none"; return; }
+    listEl.innerHTML = filtered.map(name => {
+      const doses = globalMedicineDoses[name.toLowerCase()] || [];
+      const hint = doses.length ? `<small style="color:var(--muted);margin-left:6px;">(${safeText(doses.join(", "))})</small>` : "";
+      return `<div class="suggestion-item" data-name="${safeText(name)}" onclick="selectMedicine(this.dataset.name)">${safeText(name)}${hint}</div>`;
+    }).join("");
+    listEl.style.display = "block";
+  };
+
+  window.selectMedicine = function (name) {
+    $("newMedName").value = name;
+    $("medSuggestions").style.display = "none";
+    const doses = globalMedicineDoses[name.toLowerCase()] || [];
+    const doseInput = $("newMedDose");
+    if (doses.length === 1 && !doseInput.value.trim()) doseInput.value = doses[0];
+    if (doses.length > 0) setTimeout(() => { doseInput.focus(); handleDoseSearch(""); }, 0);
+  };
+
+  window.handleDoseSearch = function (val) {
+    const listEl = $("doseSuggestions");
+    const medName = $("newMedName").value.trim().toLowerCase();
+    let candidates = (medName && globalMedicineDoses[medName] && globalMedicineDoses[medName].length)
+      ? [...globalMedicineDoses[medName]] : Array.from(allKnownDoses);
+    const s = (val || "").trim().toLowerCase();
+    const filtered = s ? candidates.filter(d => d.toLowerCase().includes(s)) : candidates;
+    if (!filtered.length) { listEl.style.display = "none"; return; }
+    listEl.innerHTML = filtered.map(dose =>
+      `<div class="suggestion-item" data-dose="${safeText(dose)}" onclick="selectDose(this.dataset.dose)">${safeText(dose)}</div>`).join("");
+    listEl.style.display = "block";
+  };
+
+  window.selectDose = function (dose) {
+    $("newMedDose").value = dose;
+    $("doseSuggestions").style.display = "none";
+  };
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest('#newMedName') && !e.target.closest('#medSuggestions')) { const s = $("medSuggestions"); if (s) s.style.display = "none"; }
+    if (!e.target.closest('#newMedDose') && !e.target.closest('#doseSuggestions')) { const d = $("doseSuggestions"); if (d) d.style.display = "none"; }
+  });
+
+  const now0 = new Date();
+  $("currentDate").textContent = now0.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  $("year").textContent = now0.getFullYear();
+
+  function showToast(message) {
+    const toast = $("toast-notification");
+    $("toastText").textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  /* ---------- Calculators ---------- */
+  window.calculateBMI = function () {
+    const w = Number($("weight").value), h = Number($("height").value);
+    if (!w || !h || w <= 0 || h < 50 || h > 250 || w > 500) { showToast("Enter valid weight and height."); return; }
+    const bmi = w / Math.pow(h / 100, 2);
+    const s = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal range" : bmi < 30 ? "Overweight" : "Obesity range";
+    showResult("bmiResult", `Your BMI<strong>${bmi.toFixed(1)}</strong>${s}<br><small>Adult screening categories, not a diagnosis.</small>`);
+  };
+  window.calculateWater = function () {
+    const w = Number($("waterWeight").value);
+    if (!w || w <= 0 || w > 500) { showToast("Enter valid weight."); return; }
+    const liters = w * .033;
+    showResult("waterResult", `Estimated daily fluid amount<strong>${liters.toFixed(2)} L</strong>Approximately ${Math.round(liters * 1000)} ml.<br><small>Rough estimate only. Individual needs vary.</small>`);
+  };
+  window.calculateAge = function () {
+    const val = $("birthDate").value;
+    if (!val) { showToast("Select your birth date."); return; }
+    const dob = new Date(val + "T00:00:00"), n = new Date();
+    if (dob > n) { showToast("Date cannot be in the future."); return; }
+    let y = n.getFullYear() - dob.getFullYear(), m = n.getMonth() - dob.getMonth(), d = n.getDate() - dob.getDate();
+    if (d < 0) { m--; d += new Date(n.getFullYear(), n.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    showResult("ageResult", `Your Age<strong>${y} Years</strong>${m} Months and ${d} Days`);
+  };
+  function showResult(id, html) { const el = $(id); el.innerHTML = html; el.style.display = "block"; }
+
+  function todayDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function safeText(v) {
+    return String(v || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
+  }
+
+  /* ---------- Login / Logout ---------- */
+  const isApp = () => typeof window.AndroidDownloader !== 'undefined';
+
+  function showLoginScreen() {
+    $("loading-message").style.display = 'block';
+    $("content-wrapper").style.display = 'none';
+    $("loading-text").style.display = 'none';
+    $("login-box").style.display = 'block';
+  }
+  function showLoadingScreen(text) {
+    $("loading-message").style.display = 'block';
+    $("content-wrapper").style.display = 'none';
+    $("loading-text").style.display = 'inline';
+    $("loading-text").textContent = text;
+    $("login-box").style.display = 'none';
+  }
+
+  function startLogin(onFail) {
+    const p = isApp() ? signInWithRedirect(auth, provider) : signInWithPopup(auth, provider);
+    p.catch(err => {
+      console.error("Login Error:", err);
+      showToast(isApp() ? "Failed to initialize login" : "Login cancelled or blocked");
+      onFail();
+    });
+  }
+
+  window.doGoogleLogin = function () {
+    showLoadingScreen("Opening Google Sign-In...");
+    startLogin(showLoginScreen);
+  };
+
+  window.switchGoogleAccount = function () {
+    showLoadingScreen("Switching account...");
+    signOut(auth).then(() => {
+      localStorage.removeItem(LS_USER);
+      localStorage.removeItem(LS_CACHE);
+      sessionStarted = false;
+      startLogin(showLoginScreen);
+    });
+  };
+
+  async function saveCurrentUserProfile(user) {
+    if (!user || !user.email) return;
+    const email = user.email.toLowerCase().trim();
+    const profileData = {
+      email,
+      displayName: user.displayName || FALLBACK_FULL_NAMES[email] || email.split("@")[0],
+      photoURL: user.photoURL || "",
+      lastLogin: new Date().toISOString()
+    };
+    userProfiles[email] = profileData;
+    try { await setDoc(doc(db, "users", email), profileData, { merge: true }); }
+    catch (e) { console.error("User profile save error:", e); }
+  }
+
+  function updateUserHeaderCard() {
+    if (!actingEmail) return;
+    const info = getUserInfo(actingEmail);
+    $("displayUserName").textContent = info.name;
+    $("displayUserEmail").textContent = info.email;
+    const avatarEl = $("userAvatar");
+    if (info.photoURL) avatarEl.innerHTML = `<img src="${safeText(info.photoURL)}" alt="Avatar" referrerpolicy="no-referrer">`;
+    else avatarEl.textContent = (info.name || "U").charAt(0).toUpperCase();
+  }
+
+  /* ---------- Local cache (instant first paint) ---------- */
+  let cacheTimer = null;
+  function saveCacheSoon() {
+    clearTimeout(cacheTimer);
+    cacheTimer = setTimeout(() => {
+      if (!currentUser) return;
+      lsSet(LS_CACHE, {
+        email: (currentUser.email || "").toLowerCase().trim(),
+        meds: allMedicines, hist: allHistory, links: allFamilyLinks, profiles: userProfiles
+      });
+    }, 400);
+  }
+  function loadCache(email) {
+    const c = lsGet(LS_CACHE, null);
+    if (!c || c.email !== email) return false;
+    allMedicines = c.meds || [];
+    allHistory = c.hist || [];
+    allFamilyLinks = c.links || [];
+    userProfiles = c.profiles || {};
+    return true;
+  }
+
+  /* ---------- Session ---------- */
+  function startSession(user) {
+    currentUser = user;
+    const loggedEmail = user.email.toLowerCase().trim();
+    actingEmail = loggedEmail;
+    viewingEmail = loggedEmail;
+    sessionStarted = true;
+
+    if (window.AndroidDownloader && window.AndroidDownloader.registerUserEmail) {
+      window.AndroidDownloader.registerUserEmail(loggedEmail);
+      const st = $("notificationStatus");
+      if (st) st.textContent = "App notifications active for " + user.email;
+    }
+
+    $("loading-message").style.display = 'none';
+    $("content-wrapper").style.display = 'block';
+
+    const adminPanel = $("adminPanelBox");
+    if (adminPanel) adminPanel.style.display = (loggedEmail === ADMIN_EMAIL) ? "block" : "none";
+
+    const hasCache = loadCache(loggedEmail);
+    updateUserHeaderCard();
+    updateTargetAccountNote();
+    if (hasCache) {
+      populateAdminDropdown(); populateFamilyDropdown(); renderPendingRequests(); renderAll();
+    } else {
+      $("medContent").innerHTML = '<div class="empty">Loading your medicines... <i class="fa-solid fa-spinner fa-spin"></i></div>';
+    }
+    loadDataFromFirebase();
+  }
+
+  // ✅ আগে লগইন করা থাকলে সাথে সাথে পেইজ দেখাবে (ভেরিফাই স্ক্রিনের জন্য অপেক্ষা নয়)
+  const cachedUser = lsGet(LS_USER, null);
+  if (cachedUser && cachedUser.email) {
+    startSession({ email: cachedUser.email, displayName: cachedUser.displayName || "", photoURL: cachedUser.photoURL || "", _stub: true });
+  } else {
+    showLoadingScreen("Loading...");
+  }
+
+  // অ্যাপে redirect লগইনের রেজাল্ট
+  getRedirectResult(auth).catch(e => console.error("Redirect result error:", e));
+
+  onAuthStateChanged(auth, (user) => {
+    if (user && user.email) {
+      lsSet(LS_USER, { email: user.email.toLowerCase().trim(), displayName: user.displayName || "", photoURL: user.photoURL || "" });
+      const sameUser = sessionStarted && currentUser && (currentUser.email || "").toLowerCase().trim() === user.email.toLowerCase().trim();
+      if (sameUser) {
+        currentUser = user;
+        updateUserHeaderCard();
+        updateTargetAccountNote();
+        saveCurrentUserProfile(user);
+        if (!loadingData) loadDataFromFirebase();
+      } else {
+        startSession(user);
+        saveCurrentUserProfile(user);
+      }
+    } else {
+      // সত্যিই লগআউট অবস্থায় আছে
+      localStorage.removeItem(LS_USER);
+      currentUser = null; actingEmail = null; viewingEmail = null; sessionStarted = false;
+      showLoginScreen();
+    }
+  });
+
+  function updateTargetAccountNote() {
+    const note = $("targetAccountNote");
+    const topAddBtn = $("topAddJumpBtn");
+    const medFormContainer = $("medFormContainer");
+    if (!viewingEmail || !currentUser) return;
+    const loggedEmail = currentUser.email.toLowerCase().trim();
+    const canEdit = canModifyTarget(loggedEmail, viewingEmail);
+    const info = getUserInfo(viewingEmail);
+
+    if (topAddBtn) topAddBtn.style.display = canEdit ? "inline-flex" : "none";
+    if (medFormContainer) medFormContainer.style.display = canEdit ? "block" : "none";
+
+    if (loggedEmail === ADMIN_EMAIL && viewingEmail !== ADMIN_EMAIL) {
+      note.textContent = `Admin Mode: Managing medicines for ${info.name} (${info.email})`;
+    } else if (actingEmail !== viewingEmail) {
+      note.textContent = canEdit
+        ? `Family Mode: Managing medicines for ${info.name} (${info.email})`
+        : `Family Mode (View Only): Viewing ${info.name} (${info.email})`;
+    } else {
+      note.textContent = `Managing medicines for: ${info.name} (${info.email})`;
+    }
+  }
+
+  /* ---------- Data loading (faster: targeted queries) ---------- */
+  async function fetchByEmails(colName, emails) {
+    const list = Array.from(new Set(emails.filter(Boolean)));
+    const chunks = [];
+    for (let i = 0; i < list.length; i += 30) chunks.push(list.slice(i, i + 30));
+    const snaps = await Promise.all(chunks.map(c => getDocs(query(collection(db, colName), where("userEmail", "in", c)))));
+    return snaps.flatMap(s => s.docs.map(d => ({ id: d.id, ...d.data() })));
+  }
+
+  async function loadDataFromFirebase() {
+    if (!currentUser || loadingData) return;
+    loadingData = true;
+    try {
+      const loggedEmail = currentUser.email.toLowerCase().trim();
+      const isAdmin = loggedEmail === ADMIN_EMAIL;
+
+      // ছোট কালেকশনগুলো একসাথে
+      const [usersSnap, linksSnap] = await Promise.all([
+        getDocs(collection(db, "users")).catch(() => ({ docs: [] })),
+        getDocs(collection(db, "family_links")).catch(() => ({ docs: [] }))
+      ]);
+      allFamilyLinks = linksSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      usersSnap.docs.forEach(d => {
+        const data = d.data();
+        if (data && data.email) userProfiles[data.email.toLowerCase().trim()] = data;
+      });
+
+      if (isAdmin) {
+        // এডমিনের সবার ডাটা লাগে
+        const [medSnap, histSnap] = await Promise.all([
+          getDocs(collection(db, "medicines")),
+          getDocs(collection(db, "med_history"))
+        ]);
+        allMedicines = medSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allHistory = histSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } else {
+        // সাধারণ ইউজারের শুধু নিজের ও ফ্যামিলির ডাটা
+        const emails = new Set([loggedEmail, ...getDefaultFamilyViewList(loggedEmail)]);
+        getAcceptedFamilyLinksFor(loggedEmail).forEach(l => emails.add((l.targetEmail || "").toLowerCase().trim()));
+        const arr = Array.from(emails);
+        const [meds, hist] = await Promise.all([fetchByEmails("medicines", arr), fetchByEmails("med_history", arr)]);
+        allMedicines = meds;
+        allHistory = hist;
+      }
+
+      updateUserHeaderCard();
+      populateAdminDropdown();
+      populateFamilyDropdown();
+      renderPendingRequests();
+      updateTargetAccountNote();
+      renderAll();
+      checkAndTriggerUserNotifications();
+      saveCacheSoon();
+
+      loadGlobalMedicines(); // ব্যাকগ্রাউন্ড, await নয়
+    } catch (error) {
+      console.error("Error loading data:", error);
+      if (!allMedicines.length) {
+        $("medContent").innerHTML = '<div class="empty" style="color:#d66;">Failed to load data. Please check connection.</div>';
+      }
+    } finally {
+      loadingData = false;
+    }
+  }
+
+  /* ---------- Dropdowns ---------- */
+  function populateAdminDropdown() {
+    if (!currentUser) return;
+    if (currentUser.email.toLowerCase().trim() !== ADMIN_EMAIL) return;
+
+    const usersSet = new Set([ADMIN_EMAIL, ...FAMILY_GROUP_1, ...FAMILY_GROUP_2]);
+    Object.keys(userProfiles).forEach(e => usersSet.add(e));
+    allMedicines.forEach(m => { if (m.userEmail) usersSet.add(m.userEmail.toLowerCase().trim()); });
+    allFamilyLinks.forEach(l => {
+      if (l.requesterEmail) usersSet.add(l.requesterEmail.toLowerCase().trim());
+      if (l.targetEmail) usersSet.add(l.targetEmail.toLowerCase().trim());
+    });
+    addedEmails.forEach(e => usersSet.add(e));
+    hiddenAdminEmails.forEach(h => { if (h !== ADMIN_EMAIL) usersSet.delete(h); });
+
+    const users = Array.from(usersSet);
+    const actInfo = getUserInfo(actingEmail);
+    if ($("adminActingName")) $("adminActingName").textContent = actInfo.name;
+    if ($("adminActingEmail")) $("adminActingEmail").textContent = actInfo.email;
+
+    const delBtn = $("adminDeleteModeBtn");
+    if (delBtn) {
+      delBtn.classList.toggle("active", isAdminDeleteMode);
+      delBtn.innerHTML = isAdminDeleteMode ? `<i class="fa-solid fa-check"></i> Done` : `<i class="fa-solid fa-trash"></i> Delete`;
+    }
+
+    const container = $("adminListContainer");
+    if (!container) return;
+
+    container.innerHTML = users.map(email => {
+      const isActive = email === actingEmail;
+      const info = getUserInfo(email);
+      const showDeleteBtn = isAdminDeleteMode && email !== ADMIN_EMAIL;
+      const incCount = allFamilyLinks.filter(l => l.status === "pending" && (l.targetEmail || "").toLowerCase().trim() === email).length;
+      const reqBadge = incCount > 0
+        ? `<span style="background:#fff3d6;color:#b86b11;font-size:9px;padding:2px 6px;border-radius:10px;font-weight:700;">${incCount} Req</span>` : "";
+      const selfBadge = email === ADMIN_EMAIL ? `<small style="font-weight:500;color:#82979b;font-size:10px">(Admin)</small>` : "";
+
+      return `
+        <div class="account-item ${isActive ? 'active' : ''}" data-email="${safeText(email)}" onclick="${showDeleteBtn ? '' : 'selectAdminAccount(this.dataset.email)'}">
+          <i class="fa-solid ${isActive ? 'fa-circle-check' : 'fa-circle'}"></i>
+          <div style="flex:1;min-width:0;">
+            <div class="account-item-name"><span>${safeText(info.name)}</span>${selfBadge}${reqBadge}</div>
+            <div class="account-item-email">${safeText(info.email)}</div>
+          </div>
+          ${showDeleteBtn ? `
+            <button class="account-delete-icon" title="Remove from list" onclick="event.stopPropagation(); window.removeAdminAccount('${safeText(email)}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>` : ''}
+        </div>`;
+    }).join("");
+  }
+
+  function populateFamilyDropdown() {
+    if (!actingEmail) return;
+    const defaultFamily = getDefaultFamilyViewList(actingEmail);
+    const dynamicEmails = getAcceptedFamilyLinksFor(actingEmail).map(l => (l.targetEmail || "").toLowerCase().trim()).filter(Boolean);
+    const merged = Array.from(new Set([...defaultFamily, ...dynamicEmails])).filter(e => e !== actingEmail);
+    const users = [actingEmail, ...merged];
+
+    const viewInfo = getUserInfo(viewingEmail);
+    if ($("familySelectName")) $("familySelectName").textContent = viewInfo.name;
+    if ($("familySelectEmail")) $("familySelectEmail").textContent = viewInfo.email;
+
+    const container = $("familyListContainer");
+    if (!container) return;
+    const pendingSent = getPendingSentLinksFor(actingEmail);
+
+    let html = users.map(email => {
+      const isActive = email === viewingEmail;
+      const info = getUserInfo(email);
+      const canMod = canActingUserModify(actingEmail, email);
+      let badge = "";
+      if (email === actingEmail) badge = `<small style="font-weight:500;color:#82979b;font-size:10px">(My Account)</small>`;
+      else if (canMod) badge = `<span style="color:#159968;font-size:9px;font-weight:600;">(Can Edit)</span>`;
+      else badge = `<span style="color:#82979b;font-size:9px;font-weight:600;">(View Only)</span>`;
+
+      return `
+        <div class="account-item ${isActive ? 'active' : ''}" data-email="${safeText(email)}" onclick="selectFamilyAccount(this.dataset.email)">
+          <i class="fa-solid ${isActive ? 'fa-circle-check' : 'fa-circle'}"></i>
+          <div style="flex:1;min-width:0;">
+            <div class="account-item-name"><span>${safeText(info.name)}</span>${badge}</div>
+            <div class="account-item-email">${safeText(info.email)}</div>
+          </div>
+        </div>`;
+    }).join("");
+
+    if (pendingSent.length > 0) {
+      html += pendingSent.map(l => {
+        const info = getUserInfo(l.targetEmail);
+        return `
+          <div class="account-item pending-item">
+            <i class="fa-solid fa-clock" style="color:#d58b37;"></i>
+            <div style="flex:1;min-width:0;">
+              <div class="account-item-name"><span>${safeText(info.name)}</span>
+                <span style="color:#d58b37;font-size:9px;font-weight:600;">(Pending Approval)</span></div>
+              <div class="account-item-email">${safeText(info.email)}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+    container.innerHTML = html;
+  }
+
+  function renderPendingRequests() {
+    const box = $("pendingRequestsBox"), listEl = $("pendingRequestsList"), titleEl = $("pendingRequestsTitle");
+    if (!actingEmail || !box || !listEl) return;
+
+    const pending = allFamilyLinks.filter(l => l.status === "pending" && (l.targetEmail || "").toLowerCase().trim() === actingEmail);
+    if (!pending.length) { box.style.display = "none"; listEl.innerHTML = ""; return; }
+
+    const actInfo = getUserInfo(actingEmail);
+    titleEl.innerHTML = `<i class="fa-solid fa-user-clock"></i> Incoming Family Requests for ${safeText(actInfo.name)} (${pending.length})`;
+
+    listEl.innerHTML = pending.map(req => {
+      const requester = getUserInfo(req.requesterEmail);
+      const reqAccess = req.accessLevel === "edit" ? "Can Edit" : "View Only";
+      return `
+        <div class="request-item">
+          <div class="request-item-info">
+            <strong>${safeText(requester.name)}</strong> <span class="request-email-sub">(${safeText(requester.email)})</span>
+            wants <strong>${reqAccess}</strong> access to view medicines in Family View. Choose permission:
+          </div>
+          <div class="request-actions">
+            <button class="req-btn req-accept-view" onclick="window.respondFamilyRequest('${req.id}', 'accepted', 'view')"><i class="fa-solid fa-eye"></i> Accept (View Only)</button>
+            <button class="req-btn req-accept-edit" onclick="window.respondFamilyRequest('${req.id}', 'accepted', 'edit')"><i class="fa-solid fa-pen"></i> Accept (Can Edit)</button>
+            <button class="req-btn req-reject" onclick="window.respondFamilyRequest('${req.id}', 'rejected')"><i class="fa-solid fa-xmark"></i> Reject</button>
+          </div>
+        </div>`;
+    }).join("");
+    box.style.display = "block";
+  }
+
+  window.respondFamilyRequest = async function (reqId, newStatus, chosenAccess) {
+    if (!currentUser) return;
+    const loggedEmail = currentUser.email.toLowerCase().trim();
+    const req = allFamilyLinks.find(r => r.id === reqId);
+    if (!req) return;
+    const isAdmin = loggedEmail === ADMIN_EMAIL;
+    const isTarget = (req.targetEmail || "").toLowerCase().trim() === loggedEmail;
+    if (!isAdmin && !isTarget) { showToast("You do not have permission to respond to this request."); return; }
+
+    try {
+      const updatePayload = { status: newStatus, updatedAt: new Date().toISOString(), updatedBy: loggedEmail };
+      if (newStatus === "accepted" && chosenAccess) updatePayload.accessLevel = chosenAccess;
+      await updateDoc(doc(db, "family_links", reqId), updatePayload);
+      Object.assign(req, updatePayload);
+      renderPendingRequests(); populateAdminDropdown(); populateFamilyDropdown(); updateTargetAccountNote(); renderAll();
+      showToast(newStatus === "accepted" ? `Accepted (${chosenAccess === "edit" ? "Can Edit" : "View Only"})!` : "Request rejected.");
+    } catch (e) {
+      console.error("Error responding to request:", e);
+      showToast("Failed to update request.");
+    }
+  };
+
+  /* ---------- Selectors ---------- */
+  window.openAdminSelector = function () {
+    isAdminDeleteMode = false;
+    populateAdminDropdown();
+    $("adminSelectOverlay").style.display = "flex";
+  };
+  window.closeAdminSelector = function (e) {
+    if (e) e.stopPropagation();
+    isAdminDeleteMode = false;
+    $("adminSelectOverlay").style.display = "none";
+  };
+  window.toggleAdminDeleteMode = function () {
+    isAdminDeleteMode = !isAdminDeleteMode;
+    populateAdminDropdown();
+  };
+
+  function switchActing(email) {
+    actingEmail = email;
+    viewingEmail = email;
+    editingId = null;
+    clearMedForm();
+    updateUserHeaderCard();
+    populateAdminDropdown();
+    populateFamilyDropdown();
+    renderPendingRequests();
+    updateTargetAccountNote();
+    renderAll();
+  }
+
+  window.selectAdminAccount = function (email) {
+    closeAdminSelector();
+    if (!email) return;
+    switchActing(email.toLowerCase().trim());
+  };
+
+  window.removeAdminAccount = function (email) {
+    if (!email || email === ADMIN_EMAIL) return;
+    const e = email.toLowerCase().trim();
+    addedEmails = addedEmails.filter(x => x !== e);
+    lsSet("hc_saved_emails", addedEmails);
+    if (!hiddenAdminEmails.includes(e)) { hiddenAdminEmails.push(e); lsSet("hc_hidden_admin_emails", hiddenAdminEmails); }
+    if (actingEmail === e) switchActing(ADMIN_EMAIL);
+    populateAdminDropdown();
+    showToast("Removed from Admin View list.");
+  };
+
+  window.openFamilySelector = function () {
+    populateFamilyDropdown();
+    $("familySelectOverlay").style.display = "flex";
+  };
+  window.closeFamilySelector = function (e) {
+    if (e) e.stopPropagation();
+    $("familySelectOverlay").style.display = "none";
+  };
+  window.selectFamilyAccount = function (email) {
+    closeFamilySelector();
+    if (!email) return;
+    viewingEmail = email.toLowerCase().trim();
+    editingId = null;
+    clearMedForm();
+    populateFamilyDropdown();
+    updateTargetAccountNote();
+    renderAll();
+  };
+
+  /* ---------- Prompt modal ---------- */
+  window.openPromptModal = function (mode) {
+    if (!currentUser) return;
+    promptMode = mode;
+    const actInfo = getUserInfo(actingEmail);
+
+    if (mode === "admin_add") {
+      $("promptModalTitle").textContent = "Add Email to Admin View";
+      $("promptModalDesc").textContent = "This Gmail will be saved to your Admin View list and opened immediately.";
+      $("promptNameWrapper").style.display = "block";
+      $("promptAccessWrapper").style.display = "none";
+      $("promptSubmitBtn").textContent = "Add & Save";
+    } else if (mode === "admin_view") {
+      $("promptModalTitle").textContent = "Quick View Gmail";
+      $("promptModalDesc").textContent = "Open this Gmail's view without adding it to your Admin View list.";
+      $("promptNameWrapper").style.display = "none";
+      $("promptAccessWrapper").style.display = "none";
+      $("promptSubmitBtn").textContent = "View Only";
+    } else {
+      $("promptModalTitle").textContent = "Add Family Member";
+      $("promptModalDesc").textContent = `Send a Family View request from ${actInfo.name} (${actInfo.email}). The recipient can accept with View Only or Can Edit permission.`;
+      $("promptNameWrapper").style.display = "none";
+      $("promptAccessWrapper").style.display = "block";
+      $("promptSubmitBtn").textContent = "Send Request";
+    }
+    $("promptEmailInput").value = "";
+    $("promptNameInput").value = "";
+    $("customPromptOverlay").style.display = "flex";
+    $("promptEmailInput").focus();
+  };
+
+  window.closeCustomPrompt = async function (isSubmit) {
+    $("customPromptOverlay").style.display = "none";
+    if (!isSubmit || !currentUser) return;
+
+    const loggedEmail = currentUser.email.toLowerCase().trim();
+    const isAdmin = loggedEmail === ADMIN_EMAIL;
+    const inputVal = $("promptEmailInput").value.trim().toLowerCase();
+    const customName = $("promptNameInput").value.trim();
+
+    if (!inputVal || !inputVal.includes("@")) { showToast("Please enter a valid email"); return; }
+
+    if (promptMode === "admin_add" && isAdmin) {
+      if (!addedEmails.includes(inputVal)) { addedEmails.push(inputVal); lsSet("hc_saved_emails", addedEmails); }
+      hiddenAdminEmails = hiddenAdminEmails.filter(x => x !== inputVal);
+      lsSet("hc_hidden_admin_emails", hiddenAdminEmails);
+      if (customName) {
+        const profilePayload = { email: inputVal, displayName: customName };
+        userProfiles[inputVal] = { ...(userProfiles[inputVal] || {}), ...profilePayload };
+        try { await setDoc(doc(db, "users", inputVal), profilePayload, { merge: true }); } catch (e) { console.error(e); }
+      }
+      switchActing(inputVal);
+      showToast("Added to Admin View list.");
+      return;
+    }
+
+    if (promptMode === "admin_view" && isAdmin) {
+      switchActing(inputVal);
+      showToast("Viewing account (not added to list).");
+      return;
+    }
+
+    const requesterEmail = actingEmail || loggedEmail;
+    if (inputVal === requesterEmail) { showToast("Cannot send request to the same account."); return; }
+
+    const accessLevel = $("promptAccessSelect").value || "view";
+    const existing = allFamilyLinks.find(l =>
+      (l.requesterEmail || "").toLowerCase().trim() === requesterEmail &&
+      (l.targetEmail || "").toLowerCase().trim() === inputVal);
+
+    try {
+      if (existing) {
+        if (existing.status === "accepted") { showToast("Already connected with this member!"); return; }
+        if (existing.status === "pending") { showToast("Request already sent & waiting for approval."); return; }
+        const upd = { accessLevel, status: "pending", updatedAt: new Date().toISOString() };
+        await updateDoc(doc(db, "family_links", existing.id), upd);
+        Object.assign(existing, upd);
+      } else {
+        const newReq = { requesterEmail, targetEmail: inputVal, accessLevel, status: "pending", createdAt: new Date().toISOString() };
+        const docRef = await addDoc(collection(db, "family_links"), newReq);
+        allFamilyLinks.push({ id: docRef.id, ...newReq });
+      }
+      populateAdminDropdown();
+      populateFamilyDropdown();
+      saveCacheSoon();
+      showToast("Family request sent! Waiting for approval.");
+    } catch (e) {
+      console.error("Error sending family request:", e);
+      showToast("Failed to send request.");
+    }
+  };
+
+  /* ---------- Medicines ---------- */
+  function getActiveMedicines() {
+    if (!viewingEmail) return [];
+    return allMedicines.filter(m => (m.userEmail || "").toLowerCase().trim() === viewingEmail);
+  }
+  function getActiveHistory() {
+    if (!viewingEmail) return [];
+    return allHistory.filter(h => (h.userEmail || "").toLowerCase().trim() === viewingEmail);
+  }
+
+  window.addMedTime = function () {
+    const input = $("newMedTime"), time = input.value;
+    if (!time) { showToast("Select a time first."); return; }
+    if (pendingTimes.includes(time)) { showToast("Time already added."); return; }
+    pendingTimes.push(time);
+    pendingTimes.sort();
+    input.value = "";
+    renderTimes();
+  };
+
+  function renderTimes() {
+    $("selectedTimes").innerHTML = pendingTimes.map((t, i) =>
+      `<span class="time-chip">${safeText(t)}<button onclick="window.removeTime(${i})">×</button></span>`).join("");
+  }
+  window.removeTime = function (i) { pendingTimes.splice(i, 1); renderTimes(); };
+
+  window.onPatternChange = function (val) {
+    pendingTimes = pendingTimes.filter(t => !ALL_PATTERN_TIMES.includes(t));
+    const map = {
+      "1+1+1": ["06:30", "13:00", "19:00"], "1+0+1": ["06:30", "19:00"], "1+0+0": ["06:30"],
+      "0+1+0": ["13:00"], "0+0+1": ["19:00"], "1+1+0": ["06:30", "13:00"], "0+1+1": ["13:00", "19:00"]
+    };
+    (map[val] || []).forEach(t => { if (!pendingTimes.includes(t)) pendingTimes.push(t); });
+    pendingTimes.sort();
+    renderTimes();
+  };
+
+  function readMedForm() {
+    return {
+      name: $("newMedName").value.trim(),
+      dose: $("newMedDose").value.trim(),
+      pattern: $("dosePattern").value,
+      meal: $("mealTiming").value,
+      start: $("medStart").value,
+      end: $("medEnd").value.trim(),
+      note: $("medNote").value.trim()
+    };
+  }
+
+  window.saveMedicine = async function () {
+    if (!currentUser || !viewingEmail) return;
+    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission to modify this account."); return; }
+    if (editingId) return updateMedicine();
+
+    const f = readMedForm();
+    if (!f.name) { showToast("Please enter medicine name."); return; }
+
+    const newMed = {
+      userEmail: viewingEmail.toLowerCase().trim(),
+      name: f.name, dose: f.dose || "", pattern: f.pattern || "", meal: f.meal || "After meal",
+      start: f.start || todayDate(), end: f.end || "", note: f.note || "",
+      times: [...pendingTimes], createdAt: new Date().toISOString()
+    };
+
+    try {
+      const docRef = await addDoc(collection(db, "medicines"), newMed);
+      allMedicines.push({ id: docRef.id, ...newMed });
+      recordMedDoseInMemory(f.name, f.dose);
+      saveToMedicineLibrary(f.name, f.dose);
+      clearMedForm();
+      populateAdminDropdown();
+      renderAll();
+      $("todaysOverviewHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("Medicine added successfully");
+    } catch (e) {
+      showToast("Error saving medicine");
+    }
+  };
+
+  async function updateMedicine() {
+    if (!currentUser || !canModifyTarget(currentUser.email, viewingEmail)) { showToast("You do not have permission to modify this account."); return; }
+    const f = readMedForm();
+    if (!f.name) { showToast("Please enter medicine name."); return; }
+
+    const updatedData = {
+      name: f.name, dose: f.dose || "", pattern: f.pattern || "", meal: f.meal || "After meal",
+      start: f.start || todayDate(), end: f.end || "", note: f.note || "", times: [...pendingTimes]
+    };
+
+    try {
+      await updateDoc(doc(db, "medicines", editingId), updatedData);
+      const m = allMedicines.find(x => x.id === editingId);
+      if (m) Object.assign(m, updatedData);
+      recordMedDoseInMemory(f.name, f.dose);
+      saveToMedicineLibrary(f.name, f.dose);
+      editingId = null;
+      $("formTitleText").textContent = "Add New Medicine";
+      $("saveMedButton").innerHTML = '<i class="fa-solid fa-save"></i> Save Medicine';
+      clearMedForm();
+      renderAll();
+      $("todaysOverviewHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("Medicine updated successfully");
+    } catch (e) {
+      showToast("Error updating medicine");
+    }
+  }
+
+  function clearMedForm() {
+    $("newMedName").value = "";
+    $("newMedDose").value = "";
+    $("dosePattern").value = "";
+    $("mealTiming").value = "After meal";
+    $("medStart").value = "";
+    $("medEnd").value = "";
+    $("medNote").value = "";
+    pendingTimes = [];
+    renderTimes();
+  }
+
+  function isClockTimeActiveNow(timeStr) {
+    const n = new Date();
+    const cur = n.getHours() * 60 + n.getMinutes();
+    const [h, m] = timeStr.split(":").map(Number);
+    const diff = cur - (h * 60 + m);
+    return diff >= -120 && diff <= 120;
+  }
+
+  function todayItems() {
+    const dateStr = todayDate();
+    const result = [];
+    const n = new Date();
+    const hm = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+    const isMorning = hm >= "04:00" && hm <= "11:59";
+    const isMidday = hm >= "12:00" && hm <= "15:59";
+    const isNight = hm >= "16:00" && hm <= "23:59";
+
+    getActiveMedicines().forEach(m => {
+      if (m.start && dateStr < m.start) return;
+      if (m.end && dateStr > m.end) return;
+
+      if (m.pattern && m.pattern.trim() !== "") {
+        const doseLabel = `${m.dose || ''} (${m.pattern} - ${m.meal})`.trim();
+        const push = (time, category) => result.push({ id: m.id, name: m.name, dose: doseLabel, time, category, note: m.note });
+        const p = m.pattern;
+        const morning = ["1+1+1", "1+0+1", "1+0+0", "1+1+0"].includes(p);
+        const midday = ["1+1+1", "0+1+0", "1+1+0", "0+1+1"].includes(p);
+        const night = ["1+1+1", "1+0+1", "0+0+1", "0+1+1"].includes(p);
+        if (morning && isMorning) push("Morning", "morning");
+        if (midday && isMidday) push("Midday", "midday");
+        if (night && isNight) push("Night", "night");
+        return;
+      }
+
+      if (m.times && m.times.length > 0) {
+        m.times.forEach(t => {
+          if (isClockTimeActiveNow(t)) {
+            result.push({ id: m.id, name: m.name, dose: `${m.dose || ''} (${m.meal || 'After meal'})`.trim(), time: t, category: 'clock', note: m.note });
+          }
+        });
+        return;
+      }
+
+      result.push({ id: m.id, name: m.name, dose: `${m.dose || ''} (${m.meal || 'After meal'})`.trim(), time: "Anytime", category: 'clock', note: m.note });
+    });
+
+    return result.sort((a, b) => a.time.localeCompare(b.time));
+  }
+
+  function statusOf(id, time, date = todayDate()) {
+    return getActiveHistory().find(h => h.medId === id && h.time === time && h.date === date)?.status || "pending";
+  }
+
+  window.markMedicine = async function (id, time, status, forDate) {
+    if (!viewingEmail || !currentUser) return;
+    if (!canModifyTarget(currentUser.email, viewingEmail)) { showToast("View only mode: Cannot modify status."); return; }
+    const date = forDate || todayDate();
+    const record = getActiveHistory().find(h => h.medId === id && h.time === time && h.date === date);
+    try {
+      if (record) {
+        await updateDoc(doc(db, "med_history", record.id), { status });
+        record.status = status;
+      } else {
+        const med = allMedicines.find(x => x.id === id);
+        const newHistory = {
+          medId: id, userEmail: viewingEmail.toLowerCase().trim(), time, date, status,
+          medName: med ? med.name : "", medDose: med ? (med.dose || "") : "",
+          recordedAt: new Date().toISOString()
+        };
+        const docRef = await addDoc(collection(db, "med_history"), newHistory);
+        allHistory.push({ id: docRef.id, ...newHistory });
+      }
+      renderAll();
+    } catch (e) {
+      showToast("Error saving record");
+    }
+  };
+
+  function renderToday() {
+    const items = todayItems();
+    const taken = items.filter(x => statusOf(x.id, x.time) === "taken").length;
+    const pending = items.filter(x => statusOf(x.id, x.time) === "pending").length;
+
+    $("totalStat").textContent = items.length;
+    $("takenStat").textContent = taken;
+    $("pendingStat").textContent = pending;
+
+    if (!items.length) return '<div class="empty">No medicines scheduled for this exact time window.</div>';
+
+    const canEdit = currentUser && canModifyTarget(currentUser.email, viewingEmail);
+
+    return items.map(item => {
+      const status = statusOf(item.id, item.time);
+      const label = status === "taken" ? "Taken" : status === "skipped" ? "Skipped" : "Pending";
+      const color = status === "taken" ? "#159968" : status === "skipped" ? "#d17c3c" : "#82979b";
+      const bgClass = ['morning', 'midday', 'night'].includes(item.category) ? item.category : "";
+
+      return `
+      <div class="med-row ${bgClass}">
+        <div class="med-row-top">
+          <div>
+            <h4>${safeText(item.name)}</h4>
+            <p>${safeText(item.dose || "Dosage not specified")} · <i class="fa-regular fa-clock"></i> ${safeText(item.time)}</p>
+            ${item.note ? `<p style="font-size:10.5px;color:#087f83;margin-top:4px;font-weight:600;"><i class="fa-solid fa-note-sticky"></i> ${safeText(item.note)}</p>` : ''}
+          </div>
+          <span style="font-size:10px;font-weight:700;color:${color}">${label}</span>
+        </div>
+        ${canEdit ? `
+        <div class="med-buttons">
+          <button class="med-action med-taken" ${status === "taken" ? "disabled" : ""} onclick="window.markMedicine('${item.id}','${item.time}','taken')"><i class="fa-solid fa-check"></i> Taken</button>
+          <button class="med-action med-skipped" ${status === "skipped" ? "disabled" : ""} onclick="window.markMedicine('${item.id}','${item.time}','skipped')"><i class="fa-solid fa-forward"></i> Skipped</button>
+        </div>` : ''}
+      </div>`;
+    }).join("");
+  }
+
+  function renderMedicineList() {
+    const dateStr = todayDate();
+    const myMeds = getActiveMedicines().filter(m => !m.end || m.end >= dateStr);
+    const canEdit = currentUser && canModifyTarget(currentUser.email, viewingEmail);
+
+    if (!myMeds.length) {
+      return `
+        <div class="empty-add-container">
+          <div class="empty" style="padding-bottom:10px;">No active medicines found for this account.</div>
+          ${canEdit ? `<button class="med-action med-add-jump" style="padding: 10px 18px; font-size: 12px; margin: auto;" onclick="window.jumpToAddMedicine()"><i class="fa-solid fa-plus"></i> Add New Medicine</button>` : ''}
+        </div>`;
+    }
+    return myMeds.map(m => `
+      <div class="med-row">
+        <div class="med-row-top">
+          <div>
+            <h4>${safeText(m.name)}</h4>
+            <p>${safeText(m.dose || "")} (${safeText(m.pattern || "Custom")}) - ${safeText(m.meal || "After meal")}</p>
+            <p>${safeText(m.start)} → ${m.end ? safeText(m.end) : 'Continuous (No End Date)'}</p>
+            ${m.note ? `<p style="font-size:10.5px;color:#087f83;margin-top:4px;font-weight:600;"><i class="fa-solid fa-note-sticky"></i> ${safeText(m.note)}</p>` : ''}
+          </div>
+        </div>
+        ${canEdit ? `
+        <div class="med-buttons">
+          <button class="med-action med-edit" onclick="window.editMedicine('${m.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+          <button class="med-action med-delete" onclick="window.deleteMedicine('${m.id}')"><i class="fa-solid fa-trash"></i> Delete</button>
+        </div>` : ''}
+      </div>`).join("");
+  }
+
+  window.jumpToAddMedicine = function () {
+    if (currentUser && !canModifyTarget(currentUser.email, viewingEmail)) { showToast("View only mode: Cannot add medicine."); return; }
+    editingId = null;
+    $("formTitleText").textContent = "Add New Medicine";
+    $("saveMedButton").innerHTML = '<i class="fa-solid fa-save"></i> Save Medicine';
+    clearMedForm();
+    $("medicineManager").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  function renderHistory() {
+    const limit = new Date();
+    limit.setDate(limit.getDate() - 29);
+    const minDate = `${limit.getFullYear()}-${String(limit.getMonth() + 1).padStart(2, "0")}-${String(limit.getDate()).padStart(2, "0")}`;
+
+    const records = getActiveHistory().filter(h => h.date >= minDate);
+    records.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    if (!records.length) return '<div class="empty">No history available for the last 30 days.</div>';
+
+    const canEdit = currentUser && canModifyTarget(currentUser.email, viewingEmail);
+    const medMap = new Map(allMedicines.map(x => [x.id, x]));
+
+    let lastDate = "";
+    return records.map(h => {
+      const m = medMap.get(h.medId);
+      const name = (m && m.name) || h.medName || "Deleted medicine";
+      const dose = (m && m.dose) || h.medDose || "";
+      const isTaken = h.status === "taken";
+      const head = h.date !== lastDate
+        ? `<div style="font-size:11px;font-weight:800;color:var(--primary);margin:16px 0 4px;">${safeText(h.date)}</div>` : "";
+      lastDate = h.date;
+      return head + `<div class="med-row">
+        <div class="med-row-top">
+          <div><h4>${safeText(name)}</h4><p>${dose ? safeText(dose) + " · " : ""}${safeText(h.time)}</p></div>
+          <span style="font-size:11px;font-weight:700;color:${isTaken ? "#159968" : "#d17c3c"}">${isTaken ? "Taken" : "Skipped"}</span>
+        </div>
+        ${canEdit ? `
+        <div class="med-buttons">
+          <button class="med-action ${isTaken ? 'med-skipped' : 'med-taken'}" onclick="window.markMedicine('${h.medId}','${h.time}','${isTaken ? 'skipped' : 'taken'}','${h.date}')">
+            <i class="fa-solid fa-rotate"></i> Change to ${isTaken ? 'Skipped' : 'Taken'}
+          </button>
+        </div>` : ''}
+      </div>`;
+    }).join("");
+  }
+
+  window.editMedicine = function (id) {
+    if (currentUser && !canModifyTarget(currentUser.email, viewingEmail)) return;
+    const m = allMedicines.find(x => x.id === id);
+    if (!m) return;
+    $("newMedName").value = m.name;
+    $("newMedDose").value = m.dose || "";
+    $("dosePattern").value = m.pattern || "";
+    $("mealTiming").value = m.meal || "After meal";
+    $("medStart").value = m.start || "";
+    $("medEnd").value = m.end || "";
+    $("medNote").value = m.note || "";
+    pendingTimes = [...(m.times || [])];
+    editingId = id;
+    renderTimes();
+    $("formTitleText").textContent = "Edit Medicine";
+    $("saveMedButton").innerHTML = '<i class="fa-solid fa-pen"></i> Update Medicine';
+    $("medicineManager").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  window.deleteMedicine = async function (id) {
+    if (!currentUser || !canModifyTarget(currentUser.email, viewingEmail)) return;
+    if (!confirm("Delete this medicine?")) return;
+    try {
+      const med = allMedicines.find(x => x.id === id);
+      if (med) {
+        const rel = allHistory.filter(h => h.medId === id && !h.medName);
+        await Promise.all(rel.map(h => {
+          const p = { medName: med.name, medDose: med.dose || "" };
+          Object.assign(h, p);
+          return updateDoc(doc(db, "med_history", h.id), p).catch(() => {});
+        }));
+      }
+      await deleteDoc(doc(db, "medicines", id));
+      allMedicines = allMedicines.filter(m => m.id !== id);
+      renderAll();
+    } catch (e) {
+      showToast("Error deleting medicine");
+    }
+  };
+
+  window.setMedTab = function (tab, button) {
+    currentTab = tab;
+    document.querySelectorAll(".med-tab").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+    renderContent();
+    $("todaysOverviewHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  function renderContent() {
+    const box = $("medContent");
+    if (currentTab === "today") box.innerHTML = renderToday();
+    if (currentTab === "all") box.innerHTML = renderMedicineList();
+    if (currentTab === "history") box.innerHTML = renderHistory();
+  }
+
+  function renderAll() {
+    // renderContent নিজেই "today" ট্যাবে stats আপডেট করে; অন্য ট্যাবে stats এর জন্য আলাদা কল
+    if (currentTab !== "today") renderToday();
+    renderContent();
+    saveCacheSoon();
+  }
+
+  /* ---------- Notifications ---------- */
+  function sendNativeOrBrowserNotification(title, body) {
+    if (window.AndroidDownloader && window.AndroidDownloader.showMedicineNotification) {
+      window.AndroidDownloader.showMedicineNotification(title, body);
+    } else if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body });
+    }
+  }
+
+  window.enableMedNotifications = async function () {
+    const status = $("notificationStatus");
+    if (window.AndroidDownloader && window.AndroidDownloader.showMedicineNotification) {
+      if (currentUser && window.AndroidDownloader.registerUserEmail) {
+        window.AndroidDownloader.registerUserEmail(currentUser.email.toLowerCase().trim());
+      }
+      status.textContent = "App notifications are active!";
+      window.AndroidDownloader.showMedicineNotification("HealthCare Reminder Active", "আপনার ওষধের নোটিফিকেশন সচল রয়েছে।");
+      return;
+    }
+    if (!("Notification" in window)) { status.textContent = "Notifications not supported."; return; }
+    try {
+      const permission = await Notification.requestPermission();
+      status.textContent = permission === "granted" ? "Notifications enabled." : "Permission not granted.";
+    } catch (e) {
+      status.textContent = "Could not enable notifications.";
+    }
+  };
+
+  function checkAndTriggerUserNotifications() {
+    if (!currentUser) return;
+    const loggedInEmail = currentUser.email.toLowerCase().trim();
+    const dateStr = todayDate();
+    const n = new Date();
+    const hm = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+
+    const userMeds = allMedicines.filter(m => (m.userEmail || "").toLowerCase().trim() === loggedInEmail);
+    const userHist = allHistory.filter(h => (h.userEmail || "").toLowerCase().trim() === loggedInEmail);
+
+    userMeds.forEach(m => {
+      if (m.start && dateStr < m.start) return;
+      if (m.end && dateStr > m.end) return;
+      if (m.times && m.times.includes(hm)) {
+        const notifyKey = `notified_${loggedInEmail}_${dateStr}_${m.id}_${hm}`;
+        const isTaken = userHist.some(h => h.medId === m.id && h.time === hm && h.date === dateStr);
+        if (!localStorage.getItem(notifyKey) && !isTaken) {
+          localStorage.setItem(notifyKey, "1");
+          sendNativeOrBrowserNotification(
+            `ওষধ খাওয়ার সময় হয়েছে: ${m.name}`,
+            `ডোজ: ${m.dose || 'নির্ধারিত পরিমাণ'} (${m.meal || 'After meal'}) · সময়: ${hm}`
+          );
+        }
+      }
+    });
+  }
+
+  setInterval(checkAndTriggerUserNotifications, 30000);
+
+  // ট্যাব আবার ওপেন করলে ডাটা চুপচাপ রিফ্রেশ
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && currentUser && sessionStarted && !currentUser._stub) loadDataFromFirebase();
+  });
+
+  renderTimes();
+</script>
+</body>
+</html>
