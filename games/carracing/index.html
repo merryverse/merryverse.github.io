@@ -685,18 +685,21 @@ addEventListener("keydown", e => {
   if (k === "arrowleft" || k === "a") steer(-1);
   if (k === "arrowright" || k === "d") steer(1);
   if (k === "arrowdown" || k === "s") keys.brake = true;
+  if (k === "arrowup" || k === "w") keys.nitro = true; // TV remote: Up = nitro
+  if (k.startsWith("arrow")) e.preventDefault();
   if (k === " ") { keys.nitro = true; e.preventDefault(); }
   if (k === "enter") { // TV remote OK button
     if (state === "menu") $("start-btn").click();
     else if (state === "over") $("again-btn").click();
-    else keys.nitro = true;
+    else if (state === "pause") setPause(false);
+    else if (state === "play") setPause(true);
   }
   if (k === "p" || k === "escape") setPause(state === "play");
 });
 addEventListener("keyup", e => {
   const k = e.key.toLowerCase();
   if (k === "arrowdown" || k === "s") keys.brake = false;
-  if (k === " " || k === "enter") keys.nitro = false;
+  if (k === " " || k === "arrowup" || k === "w") keys.nitro = false;
 });
 function hold(id, fn) {
   const b = $(id);
