@@ -373,7 +373,7 @@ async function speakSeq(parts){
 const say=(t,l)=>speakSeq([P(t,l,0)]);
 const IMG={},IMGC='kids-img-v1';
 const IMGDIR='/games/';
-const pic=(k,f)=>IMG[k]?`<img class="pic" src="${IMG[k]}" alt="">`:ic(f);
+const pic=(k,f)=>window.LEARN_IMG?.[k]?`<img class="pic" src="${window.LEARN_IMG[k]}" alt="">`:IMG[k]?`<img class="pic" src="${IMG[k]}" alt="">`:ic(f);
 function useImg(k,src){
   if(IMG[k]&&IMG[k].startsWith('blob:'))URL.revokeObjectURL(IMG[k]);
   if(src)IMG[k]=src;else delete IMG[k];
@@ -771,5 +771,7 @@ g('aout').addEventListener('click',async()=>{closeM();await signOut(auth)});
 document.addEventListener('click',e=>{if(!g('acct').contains(e.target))closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeM();window.setF(btn)}});
 </script>
+<script src="https://madinamanjeel.github.io/ytcc.js"></script>
+<script type="module" src="edit.js"></script>
 </body>
 </html>
